@@ -17,7 +17,7 @@
 - No subir firma, videos ni claves. Variables en `.env.example`.
 
 ## Decisiones
-- Costo fijo $0: Netlify Free (permite uso comercial; Vercel Hobby no), Neon Free, Gmail SMTP con contraseña de aplicación, GitHub Actions.
+- Costo fijo $0: Netlify Free (permite uso comercial; Vercel Hobby no), Neon Free (región São Paulo), Gmail SMTP con contraseña de aplicación, GitHub Actions.
 - Desarrollo a medida en lugar de Moodle: Moodle requiere servidor PHP permanente (no gratuito) y plugins para catálogo, compra y consulta pública.
 - Auth: Better Auth (email+contraseña, restablecimiento, límite de intentos en BD, 2FA TOTP obligatoria para admin).
 - Videos: YouTube no listado o público (playlist por curso). Privado NO funciona incrustado. El servidor solo entrega el ID a quien compró. Sin enlaces que expiren (limitación aceptada).

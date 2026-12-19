@@ -4,7 +4,7 @@ Tú creas las cuentas y escribes las claves en Netlify. Nunca las pegues en el c
 
 ## 1. Base de datos — Neon
 1. Entra a https://neon.tech y regístrate con GitHub o Google (plan Free, sin tarjeta).
-2. Crea un proyecto: nombre `academia`, región **AWS US East (N. Virginia)**, Postgres 16.
+2. Crea un proyecto: nombre `academia`, región **AWS South America (São Paulo)** (la más cercana a Colombia), Postgres 16.
 3. En *Connect* copia la cadena de conexión (la que termina en `?sslmode=require`).
 
 ## 2. Contraseña de aplicación de Gmail
@@ -20,8 +20,9 @@ Tú creas las cuentas y escribes las claves en Netlify. Nunca las pegues en el c
    - `BETTER_AUTH_URL` = `https://<tu-sitio>.netlify.app` (luego `https://academia.historiasclinicas.net`)
    - `SMTP_USER` = tu correo de Gmail · `SMTP_PASS` = contraseña de aplicación
    - `CORREO_NOMBRE` = Academia Historias Clínicas
-4. *Deploy*. La compilación aplica las migraciones automáticamente.
-5. Crea tu administrador (una vez) desde tu computador:
+4. En *Site configuration → Build & deploy → Functions → Region* elige **São Paulo (sa-east-1)** si tu plan lo permite, para que el servidor quede junto a la base de datos.
+5. *Deploy*. La compilación aplica las migraciones automáticamente.
+6. Crea tu administrador (una vez) desde tu computador:
    `DATABASE_URL=... BETTER_AUTH_URL=... BETTER_AUTH_SECRET=... SMTP_USER=... SMTP_PASS=... npx tsx scripts/crear-admin.mts correo "Nombre"`
    (o pídemelo y te doy el comando exacto). Te llega el enlace para definir la contraseña y luego activas los dos pasos.
 
