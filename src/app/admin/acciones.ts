@@ -1,5 +1,7 @@
 "use server";
-import { and, asc, eq, max } from "drizzle-orm";
+import { and, asc, eq, isNull, max } from "drizzle-orm";
+import { reemitirConstancia } from "@/lib/constancias";
+import { esquemaPerfil } from "@/lib/perfil";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -267,4 +269,48 @@ export async function matricularCortesia(form: FormData) {
   await db.insert(matricula).values({ id: randomUUID(), userId: d.userId, cursoId: d.cursoId, origen: "cortesia" }).onConflictDoNothing();
   await registrarAuditoria({ actorId: s.user.id, accion: "matricula.cortesia", entidad: "matricula", entidadId: `${d.userId}:${d.cursoId}`, detalle: { motivo: d.motivo } });
   volver("/admin/estudiantes", { ok: "Matrícula registrada." });
+}
+
+// ---------- Solicitudes y constancias ----------
+
+export async function aprobarSolicitud(form: FormData) { await resolverSolicitud(form, "aprobar"); }
+export async function rechazarSolicitud(form: FormData) { await resolverSolicitud(form, "rechazar"); }
+
+async function resolverSolicitud(form: FormData, decision: "aprobar" | "rechazar") {
+  const s = await exigirAdmin();
+  const id = String(form.get("id")), respuesta = String(form.get("respuesta") ?? "").trim().slice(0, 2000);
+  const sol = await db.query.solicitud.findFirst({ where: eq(schema.solicitud.id, id) });
+  if (!sol || sol.estado !== "pendiente") volver("/admin/solicitudes", { error: "La solicitud no está pendiente." });
+  if (decision === "aprobar" && (sol.tipo === "ocultar_consulta" || sol.tipo === "mostrar_consulta")) {
+    await db.update(schema.perfil).set({ ocultarConsulta: sol.tipo === "ocultar_consulta" }).where(eq(schema.perfil.userId, sol.userId));
+  }
+  await db.update(schema.solicitud).set({ estado: decision === "aprobar" ? "resuelta" : "rechazada", respuesta, resueltaPor: s.user.id, resueltaEn: new Date() }).where(eq(schema.solicitud.id, id));
+  await registrarAuditoria({ actorId: s.user.id, accion: `solicitud.${decision}`, entidad: "solicitud", entidadId: id, detalle: { tipo: sol.tipo, respuesta } });
+  volver("/admin/solicitudes", { ok: "Solicitud actualizada." });
+}
+
+/**
+ * Corrección: el administrador corrige nombre/documento (con motivo) y se reemiten las constancias vigentes
+ * con los registros reales del sistema (misma fecha de realización). La fecha nunca se escribe a mano.
+ */
+export async function corregirYReemitir(form: FormData) {
+  const s = await exigirAdmin();
+  const userId = String(form.get("userId"));
+  const motivo = String(form.get("motivo") ?? "").trim();
+  if (motivo.length < 10) volver("/admin/solicitudes", { error: "Escribe el motivo de la corrección (mínimo 10 caracteres)." });
+  const r = esquemaPerfil.pick({ nombres: true, apellidos: true, tipoDocumento: true, numeroDocumento: true }).safeParse(Object.fromEntries(form));
+  if (!r.success) volver("/admin/solicitudes", { error: r.error.issues[0]?.message ?? "Datos no válidos" });
+  const antes = await db.query.perfil.findFirst({ where: eq(schema.perfil.userId, userId) });
+  try {
+    await db.update(schema.perfil).set({ ...r.data, actualizadoEn: new Date() }).where(eq(schema.perfil.userId, userId));
+  } catch { volver("/admin/solicitudes", { error: "Ese documento ya pertenece a otra cuenta." }); }
+  await db.update(schema.user).set({ name: `${r.data.nombres} ${r.data.apellidos}` }).where(eq(schema.user.id, userId));
+  await registrarAuditoria({ actorId: s.user.id, accion: "perfil.corregir", entidad: "perfil", entidadId: userId,
+    detalle: { motivo, antes: antes && { nombres: antes.nombres, apellidos: antes.apellidos, tipo: antes.tipoDocumento, numero: antes.numeroDocumento }, despues: r.data } });
+  const vigentes = await db.select({ id: schema.constancia.id }).from(schema.constancia)
+    .where(and(eq(schema.constancia.userId, userId), isNull(schema.constancia.reemplazadaPorId)));
+  for (const k of vigentes) await reemitirConstancia(s.user.id, k.id, motivo);
+  const solId = String(form.get("solicitudId") ?? "");
+  if (solId) await db.update(schema.solicitud).set({ estado: "resuelta", respuesta: `Corregido y reemitido: ${motivo}`, resueltaPor: s.user.id, resueltaEn: new Date() }).where(eq(schema.solicitud.id, solId));
+  volver("/admin/solicitudes", { ok: `Datos corregidos. ${vigentes.length} constancia(s) reemitida(s).` });
 }

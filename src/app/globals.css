@@ -110,3 +110,8 @@ details.bloque > summary { cursor: pointer; font-weight: 600; }
 .navegacion-clase { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; border-top: 1px solid var(--borde); padding-top: 16px; }
 .curso-layout > .indice { order: 2; }
 @media (min-width: 900px) { .curso-layout > .indice { order: 0; } }
+.opcion { padding: 8px; border-radius: 8px; border: 1px solid var(--borde); cursor: pointer; }
+.opcion:has(input:checked) { border-color: var(--accion); background: #fff7ed; }
+.constancia { border-color: var(--ok); background: #f0fdf4; }
+.datos { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.datos dt { font-weight: 600; } .datos dd { margin: 0; }

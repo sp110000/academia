@@ -94,3 +94,20 @@ export function cursoConClases() {
 export function matricular(correo: string, cursoId: string) {
   sql(`insert into matricula (id,user_id,curso_id,origen) select gen_random_uuid()::text, id, '${cursoId}', 'cortesia' from \\"user\\" where email='${correo}'`);
 }
+
+/** Curso listo para examen: clases ya completadas por el estudiante, perfil y 3 preguntas (2 por intento). */
+export function listoParaExamen(correo: string, doc: string, nombres = "Ana María", apellidos = "Gómez Ruiz") {
+  const c = cursoConClases();
+  sql(`update curso set preguntas_por_intento=2, nota_minima=80 where id='${c.id}'`);
+  for (let i = 0; i < 3; i++) {
+    const p = randomUUID();
+    sql(`insert into pregunta (id,curso_id,enunciado,orden) values ('${p}','${c.id}','Pregunta ${i}',${i})`);
+    sql(`insert into opcion (id,pregunta_id,texto,correcta,orden) values (gen_random_uuid()::text,'${p}','Correcta',true,0),(gen_random_uuid()::text,'${p}','Incorrecta',false,1)`);
+  }
+  matricular(correo, c.id);
+  const uid = sql(`select id from \\"user\\" where email='${correo}'`);
+  sql(`insert into progreso_clase (user_id,clase_id,completada_en) select '${uid}', id, now() from clase where unidad_id='${c.unidad}'`);
+  sql(`insert into perfil (user_id,nombres,apellidos,tipo_documento,numero_documento) values ('${uid}','${nombres}','${apellidos}','CC','${doc}') on conflict (user_id) do nothing`);
+  return { ...c, uid };
+}
+export const documentoNuevo = () => `9${String(Date.now()).slice(-8)}${Math.floor(Math.random() * 90 + 10)}`;

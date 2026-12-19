@@ -79,6 +79,8 @@ export const perfil = pgTable(
     whatsapp: text("whatsapp").notNull().default(""),
     // Se fija al emitir la primera constancia; desde ahí nombre y documento no se editan.
     bloqueadoEn: timestamp("bloqueado_en", { withTimezone: true }),
+    // El titular pidió no aparecer en la consulta pública por documento.
+    ocultarConsulta: boolean("ocultar_consulta").notNull().default(false),
     actualizadoEn: timestamp("actualizado_en", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("perfil_documento_idx").on(t.tipoDocumento, t.numeroDocumento)],
@@ -228,3 +230,62 @@ export const progresoClase = pgTable("progreso_clase", {
   completadaEn: timestamp("completada_en", { withTimezone: true }),
   actualizadoEn: timestamp("actualizado_en", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.userId, t.claseId] })]);
+
+// --- Examen y constancias ---
+/** Un intento del examen. `ciclo` es la realización del curso (1, 2, … cuando el estudiante actualiza la fecha). */
+export const intentoExamen = pgTable("intento_examen", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  cursoId: text("curso_id").notNull().references(() => curso.id, { onDelete: "cascade" }),
+  ciclo: integer("ciclo").notNull(),
+  preguntas: jsonb("preguntas").notNull(), // [{ preguntaId, opciones: [opcionId…] }] en el orden mostrado
+  respuestas: jsonb("respuestas"),
+  nota: integer("nota"),
+  aprobado: boolean("aprobado"),
+  iniciadoEn: timestamp("iniciado_en", { withTimezone: true }).notNull().defaultNow(),
+  enviadoEn: timestamp("enviado_en", { withTimezone: true }),
+}, (t) => [index("intento_usuario_curso_idx").on(t.userId, t.cursoId)]);
+
+export const constancia = pgTable("constancia", {
+  id: text("id").primaryKey(),
+  codigo: text("codigo").notNull().unique(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "restrict" }),
+  cursoId: text("curso_id").notNull().references(() => curso.id, { onDelete: "restrict" }),
+  ciclo: integer("ciclo").notNull(),
+  intentoId: text("intento_id").references(() => intentoExamen.id, { onDelete: "set null" }),
+  // Copia de los datos al emitir: la constancia no cambia si luego cambian curso o perfil.
+  nombres: text("nombres").notNull(),
+  apellidos: text("apellidos").notNull(),
+  tipoDocumento: text("tipo_documento").notNull(),
+  numeroDocumento: text("numero_documento").notNull(),
+  documentoHash: text("documento_hash").notNull(), // HMAC del número, para la consulta pública
+  cursoTitulo: text("curso_titulo").notNull(),
+  intensidadHoras: integer("intensidad_horas").notNull(),
+  fechaRealizacion: text("fecha_realizacion").notNull(), // AAAA-MM-DD en America/Bogota, la pone el sistema
+  versionPlantilla: text("version_plantilla").notNull(),
+  reemplazaId: text("reemplaza_id"), // reemisión por corrección
+  reemplazadaPorId: text("reemplazada_por_id"),
+  motivoReemision: text("motivo_reemision"),
+  emitidaEn: timestamp("emitida_en", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("constancia_doc_idx").on(t.documentoHash), uniqueIndex("constancia_ciclo_idx").on(t.userId, t.cursoId, t.ciclo, t.reemplazaId)]);
+
+export const solicitud = pgTable("solicitud", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  tipo: text("tipo").notNull(), // correccion | ocultar_consulta | mostrar_consulta
+  detalle: text("detalle").notNull(),
+  estado: text("estado").notNull().default("pendiente"), // pendiente | resuelta | rechazada
+  respuesta: text("respuesta"),
+  resueltaPor: text("resuelta_por"),
+  creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
+  resueltaEn: timestamp("resuelta_en", { withTimezone: true }),
+});
+
+/** Registro de consultas públicas: nunca guarda la cédula en claro. */
+export const consultaPublica = pgTable("consulta_publica", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  documentoHash: text("documento_hash").notNull(),
+  ipHash: text("ip_hash").notNull(),
+  resultados: integer("resultados").notNull(),
+  creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("consulta_ip_idx").on(t.ipHash, t.creadoEn), index("consulta_doc_idx").on(t.documentoHash, t.creadoEn)]);

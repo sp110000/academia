@@ -11,7 +11,13 @@ const cabeceras = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/(.*)", headers: cabeceras }];
+    const privado = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }, { key: "Cache-Control", value: "no-store, max-age=0" }];
+    return [
+      { source: "/(.*)", headers: cabeceras },
+      { source: "/consultar-certificados", headers: privado },
+      { source: "/verificar/:codigo*", headers: privado },
+      { source: "/campus/:ruta*", headers: privado },
+    ];
   },
 };
 export default nextConfig;

@@ -39,3 +39,18 @@ export async function guardarPerfil(_: EstadoPerfil, form: FormData): Promise<Es
   revalidatePath("/campus/perfil");
   return { ok: true };
 }
+
+export type EstadoSolicitud = { ok?: boolean; error?: string };
+const TIPOS_SOLICITUD = ["correccion", "ocultar_consulta", "mostrar_consulta"] as const;
+
+export async function crearSolicitud(_: EstadoSolicitud, form: FormData): Promise<EstadoSolicitud> {
+  const s = await exigirSesion("/campus/perfil");
+  const tipo = String(form.get("tipo"));
+  const detalle = String(form.get("detalle") ?? "").trim().slice(0, 2000);
+  if (!TIPOS_SOLICITUD.includes(tipo as never)) return { error: "Tipo de solicitud no válido." };
+  if (tipo === "correccion" && detalle.length < 10) return { error: "Describe qué dato hay que corregir y cuál es el correcto." };
+  const { randomUUID } = await import("node:crypto");
+  await db.insert(schema.solicitud).values({ id: randomUUID(), userId: s.user.id, tipo, detalle: detalle || "(sin detalle)" });
+  await registrarAuditoria({ actorId: s.user.id, accion: "solicitud.crear", entidad: "solicitud", detalle: { tipo } });
+  return { ok: true };
+}
