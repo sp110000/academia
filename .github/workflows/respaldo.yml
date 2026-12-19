@@ -1,0 +1,28 @@
+name: Respaldo diario de la base de datos
+# Copia cifrada de la base de producción guardada como artefacto privado de GitHub (gratis, 30 días).
+# Requiere los secretos del repositorio DATABASE_URL_RESPALDO y CLAVE_RESPALDO (ver docs/despliegue.md).
+on:
+  schedule: [{ cron: "17 8 * * *" }] # 03:17 hora de Bogotá
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Instalar cliente de PostgreSQL 18
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-18
+      - name: Volcar y cifrar
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_RESPALDO }}
+          CLAVE: ${{ secrets.CLAVE_RESPALDO }}
+        run: |
+          test -n "$DATABASE_URL" && test -n "$CLAVE" || { echo "Faltan secretos"; exit 1; }
+          /usr/lib/postgresql/18/bin/pg_dump --format=custom --no-owner --no-acl "$DATABASE_URL" -f respaldo.dump
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:CLAVE -in respaldo.dump -out respaldo.dump.enc
+          rm respaldo.dump
+      - uses: actions/upload-artifact@v4
+        with: { name: "respaldo-${{ github.run_id }}", path: respaldo.dump.enc, retention-days: 30 }

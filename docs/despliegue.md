@@ -35,3 +35,12 @@ En Namecheap → *Advanced DNS → Add new record*:
 | CNAME | `academia` | `<tu-sitio>.netlify.app.` | Automatic |
 
 No se modifica ningún registro existente. Netlify emite el certificado HTTPS solo.
+
+## Respaldos automáticos (gratis)
+1. En GitHub → repositorio academia → Settings → Secrets and variables → Actions → New repository secret:
+   - `DATABASE_URL_RESPALDO`: la misma cadena de conexión de Neon que pusiste en Netlify.
+   - `CLAVE_RESPALDO`: una frase larga que solo tú conozcas (guárdala en tu gestor de contraseñas; sin ella el respaldo no se puede abrir).
+2. Actions → «Respaldo diario de la base de datos» → Run workflow, para probarlo.
+3. Restaurar (en un computador con PostgreSQL 18):
+   `openssl enc -d -aes-256-cbc -pbkdf2 -in respaldo.dump.enc -out respaldo.dump` y luego
+   `pg_restore --no-owner --clean --if-exists -d "<cadena de una base vacía o rama de Neon>" respaldo.dump`.
