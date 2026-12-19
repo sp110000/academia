@@ -105,3 +105,9 @@ async function descifrar(valor: string) {
   const key = env.match(/^BETTER_AUTH_SECRET=(.*)$/m)![1];
   return symmetricDecrypt({ key, data: valor });
 }
+
+test("configuración inicial: no queda disponible si ya hay administrador", async ({ page }) => {
+  // las pruebas anteriores ya crearon administradores
+  await page.goto("/configuracion-inicial");
+  await expect(page.getByText("No hay nada pendiente.")).toBeVisible();
+});
