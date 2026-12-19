@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, integer, bigint, uniqueIndex, jsonb, index } from "drizzle-orm/pg-core";
+import { primaryKey, pgTable, text, timestamp, boolean, integer, bigint, uniqueIndex, jsonb, index } from "drizzle-orm/pg-core";
 
 // --- Tablas de Better Auth (nombres exigidos por la biblioteca) ---
 export const user = pgTable("user", {
@@ -216,3 +216,15 @@ export const eventoPago = pgTable("evento_pago", {
   cuerpo: jsonb("cuerpo"),
   recibidoEn: timestamp("recibido_en", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// --- Avance ---
+/** Avance por clase. En video, `vistos` es un mapa de tramos de 5 s ("0"/"1"): cuenta segundos realmente vistos. */
+export const progresoClase = pgTable("progreso_clase", {
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  claseId: text("clase_id").notNull().references(() => clase.id, { onDelete: "cascade" }),
+  vistos: text("vistos").notNull().default(""),
+  duracionSeg: integer("duracion_seg").notNull().default(0),
+  posicionSeg: integer("posicion_seg").notNull().default(0),
+  completadaEn: timestamp("completada_en", { withTimezone: true }),
+  actualizadoEn: timestamp("actualizado_en", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.userId, t.claseId] })]);

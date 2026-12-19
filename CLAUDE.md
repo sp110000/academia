@@ -26,7 +26,7 @@
 - Constancia: plantilla provisional separada de los datos; no ir a producción sin el diseño aprobado.
 
 ## Fases
-1 Base, cuentas y despliegue de prueba ✔ · 2 Catálogo y admin ✔ · 3 Compra (prueba) ✔ · 4 Campus y clases · 5 Examen, constancias y consulta pública · 6 Seguridad, producción y botón «Academia».
+1 Base, cuentas y despliegue de prueba ✔ · 2 Catálogo y admin ✔ · 3 Compra (prueba) ✔ · 4 Campus y clases ✔ · 5 Examen, constancias y consulta pública · 6 Seguridad, producción y botón «Academia».
 
 ## Notas de implementación
 - Panel admin: server actions en `src/app/admin/acciones.ts`; cada una llama `exigirAdmin()`. No usar layout con `exigirAdmin` en /admin (rompe /admin/dos-pasos).
@@ -37,3 +37,5 @@
 - Sin WOMPI_ENV se usa la pasarela simulada (`/compra/simulador`); queda bloqueada si BETTER_AUTH_URL es el dominio definitivo.
 - `CORREO_BUZON_LOCAL=1` (solo desarrollo/pruebas) guarda correos en `.correos/` en vez de exigir SMTP.
 - Los correos se envían después de confirmar la transacción de base de datos.
+- Avance: `progreso_clase`. Video: mapa de tramos de 5 s realmente reproducidos (saltos no cuentan), completa al 90 %; la duración del reproductor no se acepta si es < 50 % de la registrada. Texto/PDF: botón «Marcar como completada». Acceso verificado con `tieneAcceso` en página y API.
+- Reproductor: YouTube IFrame API (youtube-nocookie) sobre un nodo que React no administra (si no, falla al navegar).

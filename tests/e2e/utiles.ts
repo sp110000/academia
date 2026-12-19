@@ -79,3 +79,18 @@ export function eventoFirmado(tx: { id: string; status: string; reference: strin
   return { event: "transaction.updated", data: { transaction: t }, environment: "test", signature: { properties: props, checksum }, timestamp, sent_at: new Date().toISOString() };
 }
 export function nuevoIdTx() { return `TX-${randomUUID().slice(0, 12)}`; }
+
+/** Curso publicado con 1 unidad y 3 clases (video de 1 min, texto, PDF). */
+export function cursoConClases() {
+  const c = cursoPublicado();
+  const u = randomUUID();
+  sql(`insert into unidad (id,curso_id,titulo,orden) values ('${u}','${c.id}','Unidad uno',0)`);
+  const v = randomUUID(), t = randomUUID(), p = randomUUID();
+  sql(`insert into clase (id,unidad_id,titulo,tipo,youtube_id,duracion_min,orden) values ('${v}','${u}','Clase video','video','abcdefghijk',1,0)`);
+  sql(`insert into clase (id,unidad_id,titulo,tipo,contenido,duracion_min,orden) values ('${t}','${u}','Clase texto','texto','Contenido de la clase de texto.',10,1)`);
+  sql(`insert into clase (id,unidad_id,titulo,tipo,pdf_url,duracion_min,orden) values ('${p}','${u}','Clase PDF','pdf','https://ejemplo.test/guia.pdf',10,2)`);
+  return { ...c, unidad: u, video: v, texto: t, pdf: p };
+}
+export function matricular(correo: string, cursoId: string) {
+  sql(`insert into matricula (id,user_id,curso_id,origen) select gen_random_uuid()::text, id, '${cursoId}', 'cortesia' from \\"user\\" where email='${correo}'`);
+}
