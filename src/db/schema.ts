@@ -93,3 +93,79 @@ export const auditoria = pgTable("auditoria", {
   detalle: text("detalle"),
   creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// --- Catálogo ---
+export const categoria = pgTable("categoria", {
+  id: text("id").primaryKey(),
+  nombre: text("nombre").notNull(),
+  slug: text("slug").notNull().unique(),
+  orden: integer("orden").notNull().default(0),
+});
+
+export const curso = pgTable("curso", {
+  id: text("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  titulo: text("titulo").notNull(),
+  resumen: text("resumen").notNull().default(""),
+  descripcion: text("descripcion").notNull().default(""),
+  objetivos: text("objetivos").notNull().default(""), // uno por línea
+  docente: text("docente").notNull().default(""),
+  categoriaId: text("categoria_id").references(() => categoria.id, { onDelete: "set null" }),
+  precioCop: integer("precio_cop").notNull().default(0), // pesos enteros, IVA incluido si aplica
+  intensidadHoras: integer("intensidad_horas").notNull().default(0),
+  justificacionIntensidad: text("justificacion_intensidad").notNull().default(""),
+  notaMinima: integer("nota_minima").notNull().default(80),
+  preguntasPorIntento: integer("preguntas_por_intento").notNull().default(10),
+  publicado: boolean("publicado").notNull().default(false),
+  orden: integer("orden").notNull().default(0),
+  creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
+  actualizadoEn: timestamp("actualizado_en", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const unidad = pgTable("unidad", {
+  id: text("id").primaryKey(),
+  cursoId: text("curso_id").notNull().references(() => curso.id, { onDelete: "cascade" }),
+  titulo: text("titulo").notNull(),
+  orden: integer("orden").notNull().default(0),
+});
+
+export const clase = pgTable("clase", {
+  id: text("id").primaryKey(),
+  unidadId: text("unidad_id").notNull().references(() => unidad.id, { onDelete: "cascade" }),
+  titulo: text("titulo").notNull(),
+  tipo: text("tipo").notNull(), // video | texto | pdf
+  youtubeId: text("youtube_id"), // solo se entrega a quien compró
+  contenido: text("contenido").notNull().default(""), // texto de la clase
+  pdfUrl: text("pdf_url"),
+  duracionMin: integer("duracion_min").notNull().default(0),
+  orden: integer("orden").notNull().default(0),
+});
+
+export const pregunta = pgTable("pregunta", {
+  id: text("id").primaryKey(),
+  cursoId: text("curso_id").notNull().references(() => curso.id, { onDelete: "cascade" }),
+  enunciado: text("enunciado").notNull(),
+  activa: boolean("activa").notNull().default(true),
+  orden: integer("orden").notNull().default(0),
+});
+
+export const opcion = pgTable("opcion", {
+  id: text("id").primaryKey(),
+  preguntaId: text("pregunta_id").notNull().references(() => pregunta.id, { onDelete: "cascade" }),
+  texto: text("texto").notNull(),
+  correcta: boolean("correcta").notNull().default(false),
+  orden: integer("orden").notNull().default(0),
+});
+
+// Acceso permanente a un curso. La crea el pago aprobado (fase 3); única por usuario y curso.
+export const matricula = pgTable(
+  "matricula",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    cursoId: text("curso_id").notNull().references(() => curso.id, { onDelete: "restrict" }),
+    origen: text("origen").notNull(), // pago | cortesia
+    creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("matricula_usuario_curso_idx").on(t.userId, t.cursoId)],
+);

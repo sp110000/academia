@@ -61,3 +61,32 @@ h2 { font-size: 1.25rem; }
 .pie { border-top: 1px solid var(--borde); padding: 24px 0; color: var(--texto-suave); font-size: .9rem; }
 .rejilla { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 @media (min-width: 768px) { h1 { font-size: 2.1rem; } }
+.curso { display: flex; flex-direction: column; gap: 6px; }
+.curso h2 { margin: 0; font-size: 1.15rem; }
+.curso h2 a { color: var(--texto); text-decoration: none; }
+.curso h2 a:hover { text-decoration: underline; }
+.curso p { margin: 0; }
+.etiqueta { font-size: .8rem; font-weight: 600; color: var(--accion); text-transform: uppercase; letter-spacing: .04em; }
+.pie-tarjeta { margin-top: auto; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.buscador { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.buscador input[type=search] { flex: 1 1 220px; font: inherit; min-height: 44px; padding: 8px 12px; border: 1px solid #a8a29e; border-radius: 8px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; padding: 0; list-style: none; }
+.chips a { display: inline-block; padding: 6px 12px; border: 1px solid var(--borde); border-radius: 999px; text-decoration: none; color: var(--texto); }
+.chips a[aria-current="true"] { background: var(--accion); border-color: var(--accion); color: #fff; }
+.aviso-legal { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 12px 14px; font-size: .95rem; }
+.ficha { display: grid; gap: 24px; }
+@media (min-width: 900px) { .ficha { grid-template-columns: 1fr 320px; align-items: start; } .ficha aside { position: sticky; top: 16px; } }
+.temario { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.temario ol { margin: 6px 0 0; padding-left: 20px; color: var(--texto-suave); }
+.precio { font-size: 1.8rem; font-weight: 700; margin: 0; }
+.whatsapp { position: fixed; right: 16px; bottom: 16px; background: #128c4b; color: #fff; border-radius: 999px; padding: 12px 16px; font-weight: 600; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.2); z-index: 5; }
+.whatsapp:hover { color: #fff; background: #0d6b39; }
+table.tabla { width: 100%; border-collapse: collapse; }
+.tabla th, .tabla td { text-align: left; padding: 8px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+.campo textarea { font: inherit; padding: 8px 12px; border: 1px solid #a8a29e; border-radius: 8px; min-height: 90px; }
+.fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.boton.pequeno { min-height: 36px; padding: 4px 12px; font-size: .9rem; }
+.boton.peligro { background: #fff; color: var(--error); border-color: var(--error); }
+details.bloque { border: 1px solid var(--borde); border-radius: var(--radio); padding: 12px 16px; }
+details.bloque > summary { cursor: pointer; font-weight: 600; }
+.formulario.ancho { max-width: 720px; }

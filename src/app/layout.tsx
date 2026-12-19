@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/instrument-sans";
 import "./globals.css";
+import Link from "next/link";
 import { Cabecera } from "@/components/cabecera";
+import { BotonWhatsapp } from "@/components/whatsapp";
 
 export const metadata: Metadata = {
   title: { default: "Academia Historias Clínicas", template: "%s · Academia Historias Clínicas" },
@@ -18,9 +20,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="contenido" className="contenedor">{children}</main>
         <footer className="pie">
           <div className="contenedor">
-            Educación informal: los cursos no conducen a título ni a certificado de aptitud ocupacional.
+            <p>Educación informal: los cursos no conducen a título ni a certificado de aptitud ocupacional.</p>
+            <nav className="fila" aria-label="Legal">
+              <Link href="/contacto">Contacto</Link>
+              <Link href="/politicas">Términos y políticas</Link>
+              <Link href="/consultar-certificados">Consultar certificados</Link>
+            </nav>
           </div>
         </footer>
+        <BotonWhatsapp />
       </body>
     </html>
   );

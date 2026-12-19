@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { Catalogo } from "@/components/catalogo";
 
 export default function Portada() {
-  return (
+  return (<>
     <section className="hero">
       <h1>Cursos virtuales de salud, a tu ritmo</h1>
       <p>Clases grabadas, acceso permanente y constancia de asistencia descargable.</p>
@@ -9,7 +10,8 @@ export default function Portada() {
         <Link className="boton" href="/cursos">Ver cursos</Link>
         <Link className="boton secundario" href="/consultar-certificados">Consultar certificados</Link>
       </div>
-      <p className="ayuda">El catálogo se publica en la fase 2.</p>
     </section>
-  );
+    <h2>Cursos disponibles</h2>
+    <Catalogo base="/cursos" />
+  </>);
 }

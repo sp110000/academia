@@ -12,3 +12,52 @@ export function crear(script: string, correo: string, nombre: string) {
 export function sql(q: string) {
   return execSync(`psql postgresql://academia:academia@localhost:5432/academia -Atc "${q}"`).toString().trim();
 }
+
+import type { Page } from "@playwright/test";
+import { symmetricDecrypt } from "better-auth/crypto";
+import { createOTP } from "@better-auth/utils/otp";
+
+export const sufijo = () => `${Date.now()}${Math.floor(Math.random() * 1000)}`;
+
+export async function definirContrasena(page: Page, correo: string, clave: string) {
+  await page.goto(ultimoEnlace(correo));
+  await page.getByLabel("Nueva contraseña").fill(clave);
+  await page.getByLabel("Repite la contraseña").fill(clave);
+  await page.getByRole("button", { name: "Guardar contraseña" }).click();
+  await page.getByText("Contraseña guardada").waitFor();
+}
+export async function ingresar(page: Page, correo: string, clave: string, siguiente = "/campus") {
+  await page.goto(`/ingresar?siguiente=${siguiente}`);
+  await page.getByLabel("Correo").fill(correo);
+  await page.getByLabel("Contraseña").fill(clave);
+  await page.getByRole("button", { name: "Ingresar" }).click();
+}
+export async function codigoTotp(correo: string) {
+  const secreto = sql(`select secret from two_factor t join \\"user\\" u on u.id=t.user_id where u.email='${correo}'`);
+  const key = fs.readFileSync(".env.local", "utf8").match(/^BETTER_AUTH_SECRET=(.*)$/m)![1];
+  return createOTP(await symmetricDecrypt({ key, data: secreto })).totp();
+}
+/** Crea un administrador con 2FA activa y deja la sesión abierta en /admin. */
+export async function adminListo(page: Page) {
+  const correo = `adm${sufijo()}@ejemplo.test`, clave = "ClaveAdmin1234";
+  crear("crear-admin", correo, "Admin");
+  await definirContrasena(page, correo, clave);
+  await ingresar(page, correo, clave, "/admin");
+  await page.waitForURL(/\/admin\/dos-pasos/);
+  await page.getByLabel("Confirma tu contraseña").fill(clave);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByAltText(/Código QR/).waitFor();
+  await page.getByLabel("Código de 6 dígitos").fill(await codigoTotp(correo));
+  await page.getByRole("button", { name: "Verificar y activar" }).click();
+  await page.getByText("Verificación en dos pasos activada.").waitFor();
+  return { correo, clave };
+}
+/** Estudiante con contraseña definida y sesión abierta. */
+export async function estudianteListo(page: Page) {
+  const correo = `est${sufijo()}@ejemplo.test`, clave = "ClaveSegura123";
+  crear("crear-estudiante", correo, "Estudiante Prueba");
+  await definirContrasena(page, correo, clave);
+  await ingresar(page, correo, clave);
+  await page.getByRole("heading", { name: /Hola/ }).waitFor();
+  return { correo, clave };
+}

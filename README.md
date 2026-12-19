@@ -29,4 +29,4 @@ npm run test:e2e                   # celular y escritorio
 
 ## Despliegue (Netlify + Neon, planes gratuitos)
 
-Pasos detallados en `docs/despliegue.md`.
+Pasos detallados en `docs/despliegue.md`. Para cargar cursos: `docs/publicar-curso.md`.

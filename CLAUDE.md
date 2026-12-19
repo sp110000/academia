@@ -26,4 +26,10 @@
 - Constancia: plantilla provisional separada de los datos; no ir a producción sin el diseño aprobado.
 
 ## Fases
-1 Base, cuentas y despliegue de prueba ✔ · 2 Catálogo y admin · 3 Compra (prueba) · 4 Campus y clases · 5 Examen, constancias y consulta pública · 6 Seguridad, producción y botón «Academia».
+1 Base, cuentas y despliegue de prueba ✔ · 2 Catálogo y admin ✔ · 3 Compra (prueba) · 4 Campus y clases · 5 Examen, constancias y consulta pública · 6 Seguridad, producción y botón «Academia».
+
+## Notas de implementación
+- Panel admin: server actions en `src/app/admin/acciones.ts`; cada una llama `exigirAdmin()`. No usar layout con `exigirAdmin` en /admin (rompe /admin/dos-pasos).
+- La ficha pública (`fichaCurso`) nunca devuelve `youtubeId` ni contenido de clases.
+- Publicar exige precio, intensidad + justificación, docente, ≥1 clase y preguntas activas ≥ preguntas por intento.
+- Neon (producción, rama br-hidden-paper-b6daul4t): las migraciones se aplican en el build de Netlify (`db:migrar:prod`).

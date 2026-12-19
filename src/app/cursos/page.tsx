@@ -1,2 +1,8 @@
+import { Catalogo } from "@/components/catalogo";
 export const metadata = { title: "Cursos" };
-export default function Cursos() { return (<><h1>Cursos</h1><p className="ayuda">El catálogo se publica en la fase 2.</p></>); }
+export const dynamic = "force-dynamic";
+
+export default async function Cursos({ searchParams }: { searchParams: Promise<{ q?: string; categoria?: string }> }) {
+  const { q, categoria } = await searchParams;
+  return (<><h1>Cursos</h1><Catalogo base="/cursos" q={q} cat={categoria} /></>);
+}
