@@ -6,6 +6,7 @@ export function NavAdmin() {
       <Link href="/admin/cursos">Cursos</Link>
       <Link href="/admin/categorias">Categorías</Link>
       <Link href="/admin/estudiantes">Estudiantes</Link>
+      <Link href="/admin/ventas">Ventas</Link>
     </nav>
   );
 }

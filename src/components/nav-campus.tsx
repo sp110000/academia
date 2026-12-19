@@ -8,6 +8,7 @@ const enlaces = [
   { href: "/campus/mis-cursos", texto: "Mis cursos" },
   { href: "/campus/mis-constancias", texto: "Mis constancias" },
   { href: "/campus/perfil", texto: "Perfil" },
+  { href: "/carrito", texto: "Carrito" },
 ];
 
 export function NavCampus({ esAdmin }: { esAdmin: boolean }) {

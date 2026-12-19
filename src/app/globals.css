@@ -90,3 +90,5 @@ table.tabla { width: 100%; border-collapse: collapse; }
 details.bloque { border: 1px solid var(--borde); border-radius: var(--radio); padding: 12px 16px; }
 details.bloque > summary { cursor: pointer; font-weight: 600; }
 .formulario.ancho { max-width: 720px; }
+.ficha.compra > aside { order: -1; }
+@media (min-width: 900px) { .ficha.compra > aside { order: 2; } }

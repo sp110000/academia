@@ -9,7 +9,7 @@ export default function Politicas() {
     <p>El precio publicado es el total en pesos colombianos. El acceso se activa al confirmarse el pago.</p>
     <h2>Derecho de retracto y reversión del pago</h2>
     <p>Pendiente de texto definitivo (Ley 1480 de 2011, arts. 47 y 51).</p>
-    <h2>Tratamiento de datos personales</h2>
+    <h2 id="datos">Tratamiento de datos personales</h2>
     <p>Pendiente de texto definitivo (Ley 1581 de 2012), incluida la autorización expresa para la consulta pública de constancias por número de documento.</p>
   </>);
 }

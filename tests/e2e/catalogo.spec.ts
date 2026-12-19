@@ -68,7 +68,7 @@ test("administrador publica un curso y aparece en el catálogo público", async 
   const categoria = `Cat ${sufijo()}`;
   await crearCursoCompleto(page, titulo, categoria);
 
-  const visitante = await (await browser.newContext({ ...info.project.use })).newPage();
+  const visitante = await (await browser.newContext({ ...info.project.use, extraHTTPHeaders: { "x-forwarded-for": `10.88.${Math.floor(Math.random() * 250)}.1` } })).newPage();
   await visitante.goto("/cursos");
   await visitante.getByRole("searchbox").fill(titulo);
   await visitante.getByRole("button", { name: "Buscar" }).click();

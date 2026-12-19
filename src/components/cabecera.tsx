@@ -11,6 +11,8 @@ export async function Cabecera() {
         <Link href="/" className="marca"><span className="punto" aria-hidden />Academia Historias Clínicas</Link>
         {s ? <NavCampus esAdmin={esAdmin} /> : (
           <nav className="nav" aria-label="Principal">
+            <Link href="/cursos">Cursos</Link>
+            <Link href="/carrito">Carrito</Link>
             <Link href="/ingresar">Ingresar</Link>
           </nav>
         )}

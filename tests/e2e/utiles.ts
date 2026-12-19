@@ -3,7 +3,7 @@ import { execSync } from "node:child_process";
 
 export function ultimoEnlace(correo: string) {
   const lineas = fs.readFileSync(".correos/buzon.jsonl", "utf8").trim().split("\n").map((l) => JSON.parse(l));
-  const m = lineas.filter((l) => l.para === correo).pop();
+  const m = lineas.filter((l) => l.para === correo && /reset-password/.test(l.texto)).pop();
   return m.texto.match(/https?:\/\/\S+/)[0] as string;
 }
 export function crear(script: string, correo: string, nombre: string) {
@@ -61,3 +61,21 @@ export async function estudianteListo(page: Page) {
   await page.getByRole("heading", { name: /Hola/ }).waitFor();
   return { correo, clave };
 }
+
+import { createHash, randomUUID } from "node:crypto";
+
+/** Crea un curso publicado directamente en la base de datos (para pruebas de compra). */
+export function cursoPublicado(precio = 50000) {
+  const id = randomUUID(), titulo = `Curso compra ${sufijo()}`, slug = `curso-compra-${sufijo()}`;
+  sql(`insert into curso (id,slug,titulo,resumen,precio_cop,intensidad_horas,justificacion_intensidad,docente,publicado) values ('${id}','${slug}','${titulo}','Resumen',${precio},3,'x','Docente',true)`);
+  return { id, titulo, slug, precio };
+}
+/** Aviso de Wompi firmado con el secreto del modo simulado. */
+export function eventoFirmado(tx: { id: string; status: string; reference: string; amount_in_cents: number; currency?: string }, secreto = "simulado-WOMPI_EVENTS_SECRET") {
+  const t = { currency: "COP", ...tx };
+  const timestamp = Math.floor(Date.now() / 1000);
+  const props = ["transaction.id", "transaction.status", "transaction.amount_in_cents"];
+  const checksum = createHash("sha256").update(`${t.id}${t.status}${t.amount_in_cents}${timestamp}${secreto}`).digest("hex");
+  return { event: "transaction.updated", data: { transaction: t }, environment: "test", signature: { properties: props, checksum }, timestamp, sent_at: new Date().toISOString() };
+}
+export function nuevoIdTx() { return `TX-${randomUUID().slice(0, 12)}`; }

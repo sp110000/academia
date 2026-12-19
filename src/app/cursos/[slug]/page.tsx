@@ -4,6 +4,7 @@ import { fichaCurso } from "@/lib/catalogo";
 import { formatoCop, AVISO_EDUCACION_INFORMAL } from "@/lib/formato";
 import { obtenerSesion } from "@/lib/sesion";
 import { cursosMatriculados } from "@/lib/catalogo";
+import { agregarAlCarrito } from "@/app/carrito/acciones";
 
 export const dynamic = "force-dynamic";
 type P = { params: Promise<{ slug: string }> };
@@ -45,7 +46,7 @@ export default async function Ficha({ params }: P) {
         <p style={{ margin: 0 }}><strong>Intensidad:</strong> {c.intensidadHoras} horas</p>
         {comprado
           ? <Link className="boton" href={`/campus/cursos/${c.slug}`}>Continuar</Link>
-          : <button className="boton" disabled title="La compra se habilita en la fase 3">Comprar (próximamente)</button>}
+          : <form action={agregarAlCarrito}><input type="hidden" name="cursoId" value={c.id} /><button className="boton" style={{ width: "100%" }}>Comprar</button></form>}
         <p className="aviso-legal">{AVISO_EDUCACION_INFORMAL}</p>
       </aside>
     </div>

@@ -15,6 +15,13 @@
       "when": 1797716723928,
       "tag": "0001_catalogo",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797717783211,
+      "tag": "0002_compras",
+      "breakpoints": true
     }
   ]
 }

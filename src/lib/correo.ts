@@ -6,13 +6,14 @@ export type Correo = { para: string; asunto: string; texto: string; html?: strin
 
 /**
  * Envía con Gmail SMTP si hay credenciales (SMTP_USER + SMTP_PASS, contraseña de aplicación).
- * Sin credenciales (desarrollo/pruebas) escribe el correo en .correos/ para inspeccionarlo.
+ * Sin credenciales y con CORREO_BUZON_LOCAL=1 escribe el correo en .correos/ para inspeccionarlo.
  */
 export async function enviarCorreo(c: Correo) {
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
   if (!user || !pass) {
-    if (process.env.NODE_ENV === "production") throw new Error("Falta configurar SMTP");
+    // Solo con CORREO_BUZON_LOCAL=1 (desarrollo y pruebas) se acepta no tener SMTP.
+    if (process.env.CORREO_BUZON_LOCAL !== "1") throw new Error("Falta configurar SMTP");
     const dir = path.join(process.cwd(), ".correos");
     fs.mkdirSync(dir, { recursive: true });
     fs.appendFileSync(path.join(dir, "buzon.jsonl"), JSON.stringify({ ...c, fecha: new Date().toISOString() }) + "\n");

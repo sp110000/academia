@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, integer, bigint, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, integer, bigint, uniqueIndex, jsonb, index } from "drizzle-orm/pg-core";
 
 // --- Tablas de Better Auth (nombres exigidos por la biblioteca) ---
 export const user = pgTable("user", {
@@ -165,7 +165,54 @@ export const matricula = pgTable(
     userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
     cursoId: text("curso_id").notNull().references(() => curso.id, { onDelete: "restrict" }),
     origen: text("origen").notNull(), // pago | cortesia
+    ordenId: text("orden_id"), // la orden que la creó (para revertir si se anula el pago)
     creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("matricula_usuario_curso_idx").on(t.userId, t.cursoId)],
 );
+
+// --- Compras ---
+export const orden = pgTable("orden", {
+  id: text("id").primaryKey(),
+  referencia: text("referencia").notNull().unique(), // la que viaja a la pasarela
+  estado: text("estado").notNull().default("pendiente"), // pendiente | aprobada | rechazada | anulada | error
+  totalCop: integer("total_cop").notNull(),
+  moneda: text("moneda").notNull().default("COP"),
+  compradorId: text("comprador_id").references(() => user.id, { onDelete: "set null" }), // sesión al comprar, si había
+  usuarioId: text("usuario_id").references(() => user.id, { onDelete: "set null" }), // cuenta que recibe los cursos
+  facturacion: jsonb("facturacion").notNull(),
+  matriculaDatos: jsonb("matricula_datos").notNull(),
+  versionTerminos: text("version_terminos").notNull(),
+  versionDatos: text("version_datos").notNull(),
+  aceptadoEn: timestamp("aceptado_en", { withTimezone: true }).notNull(),
+  ipAceptacion: text("ip_aceptacion"),
+  transaccionId: text("transaccion_id"),
+  medioPago: text("medio_pago"),
+  aprobadaEn: timestamp("aprobada_en", { withTimezone: true }),
+  creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
+  actualizadoEn: timestamp("actualizado_en", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("orden_estado_idx").on(t.estado)]);
+
+export const ordenItem = pgTable("orden_item", {
+  id: text("id").primaryKey(),
+  ordenId: text("orden_id").notNull().references(() => orden.id, { onDelete: "cascade" }),
+  cursoId: text("curso_id").notNull().references(() => curso.id, { onDelete: "restrict" }),
+  tituloCurso: text("titulo_curso").notNull(),
+  precioCop: integer("precio_cop").notNull(),
+  yaTenia: boolean("ya_tenia").notNull().default(false), // la cuenta ya tenía el curso al aprobarse
+}, (t) => [uniqueIndex("orden_item_unico_idx").on(t.ordenId, t.cursoId)]);
+
+/** Cada aviso recibido de la pasarela. La huella única evita procesar dos veces el mismo aviso. */
+export const eventoPago = pgTable("evento_pago", {
+  id: text("id").primaryKey(),
+  huella: text("huella").notNull().unique(), // transacción + estado
+  referencia: text("referencia").notNull(),
+  transaccionId: text("transaccion_id").notNull(),
+  estado: text("estado").notNull(),
+  montoCentavos: bigint("monto_centavos", { mode: "number" }).notNull(),
+  moneda: text("moneda").notNull(),
+  origen: text("origen").notNull(), // webhook | consulta
+  resultado: text("resultado").notNull(), // aplicado | ignorado | rechazado: motivo
+  cuerpo: jsonb("cuerpo"),
+  recibidoEn: timestamp("recibido_en", { withTimezone: true }).notNull().defaultNow(),
+});
