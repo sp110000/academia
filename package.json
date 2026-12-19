@@ -1,0 +1,47 @@
+{
+  "name": "academia",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "db:generar": "drizzle-kit generate",
+    "db:migrar": "tsx --env-file=.env.local scripts/migrar.mts",
+    "crear-admin": "tsx --env-file=.env.local scripts/crear-admin.mts",
+    "crear-estudiante": "tsx --env-file=.env.local scripts/crear-estudiante.mts",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "typecheck": "tsc --noEmit",
+    "db:migrar:prod": "tsx scripts/migrar.mts"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "better-auth": "^1.7.31",
+    "drizzle-orm": "^0.45.4",
+    "next": "15.5.31",
+    "nodemailer": "^10.6.8",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.31",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,27 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: academia, POSTGRES_PASSWORD: academia, POSTGRES_DB: academia }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://academia:academia@localhost:5432/academia
+      BETTER_AUTH_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          cp .env.example .env.local
+          sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -base64 32)|" .env.local
+      - run: npm run typecheck && npm run lint
+      - run: npm run db:migrar
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: (npm start &) && npx wait-on http://localhost:3000 && npm run test:e2e

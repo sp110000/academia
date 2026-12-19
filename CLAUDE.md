@@ -1,0 +1,29 @@
+# CLAUDE.md — Academia Historias Clínicas
+
+## Comandos
+- `npm run dev` · `npm run build` · `npm start`
+- `npm run typecheck` · `npm run lint`
+- `npm run db:generar` (tras cambiar `src/db/schema.ts`) · `npm run db:migrar`
+- `npm run test:e2e` (requiere servidor en :3000; en el contenedor de Claude usar `PW_CHROMIUM=/opt/pw-browsers/chromium`)
+- `npm run crear-admin -- correo "Nombre"` · `npm run crear-estudiante -- correo "Nombre"` (solo pruebas)
+
+## Convenciones
+- Código, rutas, tablas y textos en español. Moneda COP (enteros, sin decimales). Zona America/Bogota.
+- Validación con zod y permisos SIEMPRE en el servidor (`exigirSesion`, `exigirAdmin` en `src/lib/sesion.ts`).
+- Migraciones versionadas en `drizzle/`; nunca editar una migración ya publicada.
+- Cuentas: no hay registro abierto. `obtenerOCrearCuenta` crea el usuario sin contraseña y envía enlace; nunca se envían contraseñas.
+- Acciones sensibles se registran con `registrarAuditoria`.
+- `referencias/` (fotos con datos personales) está en .gitignore: no subir, no copiar sus datos a código ni pruebas.
+- No subir firma, videos ni claves. Variables en `.env.example`.
+
+## Decisiones
+- Costo fijo $0: Netlify Free (permite uso comercial; Vercel Hobby no), Neon Free, Gmail SMTP con contraseña de aplicación, GitHub Actions.
+- Desarrollo a medida en lugar de Moodle: Moodle requiere servidor PHP permanente (no gratuito) y plugins para catálogo, compra y consulta pública.
+- Auth: Better Auth (email+contraseña, restablecimiento, límite de intentos en BD, 2FA TOTP obligatoria para admin).
+- Videos: YouTube no listado o público (playlist por curso). Privado NO funciona incrustado. El servidor solo entrega el ID a quien compró. Sin enlaces que expiren (limitación aceptada).
+- Vendedor: persona natural (confirmar con contador IVA y factura electrónica).
+- Los cursos los entrega el director; se cargan desde el panel de administración (fase 2).
+- Constancia: plantilla provisional separada de los datos; no ir a producción sin el diseño aprobado.
+
+## Fases
+1 Base, cuentas y despliegue de prueba ✔ · 2 Catálogo y admin · 3 Compra (prueba) · 4 Campus y clases · 5 Examen, constancias y consulta pública · 6 Seguridad, producción y botón «Academia».
