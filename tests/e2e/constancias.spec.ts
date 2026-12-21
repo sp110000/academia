@@ -67,7 +67,10 @@ test("examen: reprueba, aprueba y la constancia aparece de inmediato, descargabl
   await page.goto("/campus/perfil");
   await expect(page.getByLabel("Nombres")).toHaveAttribute("readonly", "");
 
-  await page.goto(`/verificar/${codigo}`);
+  await page.goto("/consultar-certificados");
+  await page.getByLabel("Código de verificación").fill(codigo.toLowerCase().replace("-", ""));
+  await page.getByRole("button", { name: "Verificar constancia" }).click();
+  await expect(page).toHaveURL(new RegExp(`/verificar/${codigo}$`));
   await expect(page.getByRole("heading", { name: "Constancia de asistencia verificada" })).toBeVisible();
   await expect(page.getByText(`******${doc.slice(-4)}`)).toBeVisible();
   expect(await page.content()).not.toContain(doc);
