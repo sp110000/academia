@@ -10,6 +10,7 @@ const cabeceras = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  outputFileTracingIncludes: { "/*": ["./src/constancias/recursos/dorada-v1.jpg", "./node_modules/@fontsource/playfair-display/files/playfair-display-latin-700-italic.woff"] },
   async headers() {
     const privado = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }, { key: "Cache-Control", value: "no-store, max-age=0" }];
     return [

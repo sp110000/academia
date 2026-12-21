@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useEffect } from "react";
+import { vencimiento } from "@/lib/fechas";
 import Script from "next/script";
 import { consultar, type EstadoConsulta } from "./acciones";
 
@@ -28,9 +29,9 @@ export function FormularioConsulta({ siteKey }: { siteKey?: string }) {
       {r && r.filas.length > 0 && (<>
         <p>Titular: <strong>{r.titular}</strong></p>
         <div style={{ overflowX: "auto" }}><table className="tabla">
-          <thead><tr><th>Curso</th><th>Intensidad</th><th>Última fecha de realización</th><th>Código de verificación</th></tr></thead>
+          <thead><tr><th>Curso</th><th>Intensidad</th><th>Última fecha de realización</th><th>Vencimiento</th><th>Código de verificación</th></tr></thead>
           <tbody>{r.filas.map((f) => (
-            <tr key={f.codigo}><td>{f.curso}</td><td>{f.intensidadHoras} h</td><td>{fecha(f.fechaRealizacion)}</td><td><a href={`/verificar/${f.codigo}`}>{f.codigo}</a></td></tr>
+            <tr key={f.codigo}><td>{f.curso}</td><td>{f.intensidadHoras} h</td><td>{fecha(f.fechaRealizacion)}</td><td>{fecha(vencimiento(f.fechaRealizacion))}</td><td><a href={`/verificar/${f.codigo}`}>{f.codigo}</a></td></tr>
           ))}</tbody>
         </table></div>
       </>)}

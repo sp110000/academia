@@ -43,7 +43,7 @@ test("examen: reprueba, aprueba y la constancia aparece de inmediato, descargabl
 
   const codigo = sql(`select codigo from constancia where user_id='${c.uid}'`);
   const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
-  expect(sql(`select fecha_realizacion||'|'||version_plantilla from constancia where codigo='${codigo}'`)).toBe(`${hoy}|provisional-v1`);
+  expect(sql(`select fecha_realizacion||'|'||version_plantilla from constancia where codigo='${codigo}'`)).toBe(`${hoy}|dorada-v1`);
   expect(sql(`select bloqueado_en is not null from perfil where user_id='${c.uid}'`)).toBe("t");
 
   const pdf = await page.request.get(`/campus/constancias/${codigo}/pdf`);
@@ -80,7 +80,7 @@ test("consulta pública por cédula: datos mínimos, fecha más reciente, POST, 
   await presentar(page, c.slug, true);
   await expect(page.getByRole("heading", { name: "¡Aprobaste el examen!" })).toBeVisible();
   const primero = sql(`select codigo from constancia where user_id='${c.uid}'`);
-  sql(`update constancia set fecha_realizacion='2025-03-01' where codigo='${primero}'`); // simula realización antigua
+  sql(`update constancia set fecha_realizacion='2020-03-01' where codigo='${primero}'`); // simula realización antigua
 
   // Actualizar fecha: nueva realización, sin pagar, nueva constancia con la fecha de hoy
   await presentar(page, c.slug, true, true);
@@ -103,6 +103,8 @@ test("consulta pública por cédula: datos mínimos, fecha más reciente, POST, 
   // la anterior sigue verificable
   await v.goto(`/verificar/${primero}`);
   await expect(v.getByRole("heading", { name: "Constancia de asistencia verificada" })).toBeVisible();
+  await expect(v.getByRole("status")).toContainText("Vencida");
+  await expect(v.getByText("1 de marzo de 2022")).toBeVisible();
 
   // registro sin la cédula en claro
   expect(sql(`select count(*) from consulta_publica where documento_hash='${doc}'`)).toBe("0");
@@ -144,7 +146,7 @@ test("admin: corrección reemite con la misma fecha y ocultar retira de la consu
   const nuevo = sql(`select codigo from constancia where user_id='${c.uid}' and reemplazada_por_id is null`);
   expect(sql(`select fecha_realizacion||'|'||nombres||'|'||motivo_reemision from constancia where codigo='${nuevo}'`)).toBe("2025-06-15|Ana María|Tildes según documento de identidad");
   await page.goto(`/verificar/${viejo}`);
-  await expect(page.getByText(`Constancia vigente: ${nuevo}`)).toBeVisible();
+  await expect(page.getByText(`Constancia de reemplazo: ${nuevo}`)).toBeVisible();
 
   // ocultar de la consulta pública
   await est.goto("/campus/perfil");

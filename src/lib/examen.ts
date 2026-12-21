@@ -49,9 +49,9 @@ export async function contenidoIntento(preguntas: PreguntaIntento[]) {
 }
 
 /** Califica en el servidor; si aprueba, emite la constancia en la misma transacción. */
-export async function calificar(userId: string, intentoId: string, respuestas: Record<string, string>, notaMinima: number) {
+export async function calificar(userId: string, cursoId: string, intentoId: string, respuestas: Record<string, string>, notaMinima: number) {
   const r = await db.transaction(async (t) => {
-    const [it] = await t.select().from(intentoExamen).where(and(eq(intentoExamen.id, intentoId), eq(intentoExamen.userId, userId))).for("update");
+    const [it] = await t.select().from(intentoExamen).where(and(eq(intentoExamen.id, intentoId), eq(intentoExamen.cursoId, cursoId), eq(intentoExamen.userId, userId))).for("update");
     if (!it) return null;
     if (it.enviadoEn) return { intento: it, constancia: await constanciaDeCiclo(userId, it.cursoId, it.ciclo, t), nueva: false };
     const preguntas = it.preguntas as PreguntaIntento[];

@@ -6,6 +6,7 @@ export type DatosConstancia = {
   numeroDocumento: string;
   curso: string;
   intensidadHoras: number;
+  fechaVencimiento: string;
   fechaRealizacion: string; // texto largo: «19 de diciembre de 2026»
   director: { nombre: string; registro: string; firmaPng?: Uint8Array };
   codigo: string;

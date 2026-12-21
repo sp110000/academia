@@ -23,7 +23,7 @@
 - Videos: YouTube no listado o público (playlist por curso). Privado NO funciona incrustado. El servidor solo entrega el ID a quien compró. Sin enlaces que expiren (limitación aceptada).
 - Vendedor: persona natural (confirmar con contador IVA y factura electrónica).
 - Los cursos los entrega el director; se cargan desde el panel de administración (fase 2).
-- Constancia: plantilla provisional separada de los datos; no ir a producción sin el diseño aprobado.
+- Constancia oficial aprobada: dorada-v1 de historiasclinicas.net ACADEMY. Conservar las versiones históricas.
 
 ## Fases
 1 Base, cuentas y despliegue de prueba ✔ · 2 Catálogo y admin ✔ · 3 Compra (prueba) ✔ · 4 Campus y clases ✔ · 5 Examen, constancias y consulta pública ✔ · 6 Seguridad, producción y botón «Academia».
@@ -41,7 +41,7 @@
 - Reproductor: YouTube IFrame API (youtube-nocookie) sobre un nodo que React no administra (si no, falla al navegar).
 
 ## Notas fase 5
-- Constancias: datos en `src/constancias/datos.ts`, plantillas registradas en `src/constancias/index.ts`. Mientras `PLANTILLAS_APROBADAS` esté vacío el PDF lleva marca «PLANTILLA PROVISIONAL – SIN VALIDEZ».
+- Constancias: datos en `src/constancias/datos.ts`, plantillas registradas en `src/constancias/index.ts`. La compra activa la matrícula. La aprobación emite automáticamente el PDF con QR. Vigencia de dos años desde la realización en Bogotá, sin prórroga por corrección.
 - «Actualizar fecha» = nueva realización (ciclo+1) del examen, sin pagar; la constancia anterior sigue verificable.
 - Consulta pública: POST por server action, límites 10/h por IP y 5/h por documento, solo hashes en `consulta_publica`.
 - Solicitudes admin: botones con `formAction` separados (aprobar/rechazar).

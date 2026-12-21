@@ -106,6 +106,7 @@ async function correoCompraAprobada(para: string, items: { titulo: string; preci
       (cuentaNueva
         ? "Te enviamos en otro correo el enlace para definir tu contraseña.\n"
         : `Los cursos ya están en tu cuenta. Ingresa en ${base}/ingresar\n`) +
+      "\nAl completar las clases y aprobar el examen recibirás tu constancia con QR, válida por dos años desde la realización.\n" +
       "\nEducación informal: los cursos no conducen a título ni a certificado de aptitud ocupacional.",
   });
 }

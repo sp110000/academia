@@ -32,6 +32,7 @@ export const provisionalV1: Plantilla = async (d) => {
   centro("asistió y aprobó el curso", height - 275, 13, normal, suave);
   centro(d.curso, height - 310, ajustar(d.curso, 20), negrita);
   centro(`Intensidad horaria: ${d.intensidadHoras} horas · Fecha de realización: ${d.fechaRealizacion}`, height - 340, 12);
+  centro("Vencimiento: " + d.fechaVencimiento, height - 361, 12);
 
   // Firma
   const yFirma = 120;

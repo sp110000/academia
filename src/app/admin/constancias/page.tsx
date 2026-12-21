@@ -1,3 +1,4 @@
+import { vencimiento, estadoConstancia } from "@/lib/fechas";
 import { desc, eq, or } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { exigirAdmin } from "@/lib/sesion";
@@ -18,13 +19,13 @@ export default async function Constancias({ searchParams }: { searchParams: Prom
     <form className="buscador" role="search"><label htmlFor="q" className="saltar">Buscar</label>
       <input id="q" type="search" name="q" defaultValue={q} placeholder="Código o número de documento" /><button className="boton">Buscar</button></form>
     <div style={{ overflowX: "auto" }}><table className="tabla">
-      <thead><tr><th>Código</th><th>Titular</th><th>Curso</th><th>Fecha</th><th>Realización</th><th>Plantilla</th><th>Estado</th></tr></thead>
+      <thead><tr><th>Código</th><th>Titular</th><th>Curso</th><th>Fecha</th><th>Vencimiento</th><th>Realización</th><th>Plantilla</th><th>Estado</th></tr></thead>
       <tbody>{filas.map((k) => (
         <tr key={k.id}>
           <td><a href={`/campus/constancias/${k.codigo}/pdf`} target="_blank" rel="noopener">{k.codigo}</a></td>
           <td>{k.nombres} {k.apellidos}<br /><span className="ayuda">{k.tipoDocumento} {k.numeroDocumento}</span></td>
-          <td>{k.cursoTitulo}</td><td>{k.fechaRealizacion}</td><td>{k.ciclo}</td><td>{k.versionPlantilla}</td>
-          <td>{k.reemplazadaPorId ? "Reemplazada" : "Vigente"}{k.motivoReemision && <><br /><span className="ayuda">Reemisión: {k.motivoReemision}</span></>}</td>
+          <td>{k.cursoTitulo}</td><td>{k.fechaRealizacion}</td><td>{vencimiento(k.fechaRealizacion)}</td><td>{k.ciclo}</td><td>{k.versionPlantilla}</td>
+          <td>{estadoConstancia(k)}{k.motivoReemision && <><br /><span className="ayuda">Reemisión: {k.motivoReemision}</span></>}</td>
         </tr>
       ))}</tbody>
     </table></div>

@@ -44,6 +44,7 @@ export default async function Ficha({ params }: P) {
         <p className="precio">{formatoCop(c.precioCop)}</p>
         <p className="ayuda" style={{ margin: 0 }}>Precio total en pesos colombianos. Pago único, acceso permanente.</p>
         <p style={{ margin: 0 }}><strong>Intensidad:</strong> {c.intensidadHoras} horas</p>
+        <p className="ayuda">Al completar las clases y aprobar el examen, recibirás automáticamente una constancia con QR. Su vigencia es de dos años desde la realización.</p>
         {comprado
           ? <Link className="boton" href={`/campus/cursos/${c.slug}`}>Continuar</Link>
           : <form action={agregarAlCarrito}><input type="hidden" name="cursoId" value={c.id} /><button className="boton" style={{ width: "100%" }}>Comprar</button></form>}

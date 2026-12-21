@@ -2,11 +2,10 @@ import { and, desc, eq, isNull, max, sql } from "drizzle-orm";
 import { randomBytes, randomUUID } from "node:crypto";
 import { db, schema } from "@/db";
 import { generarPdf, PLANTILLA_VIGENTE, PLANTILLAS_APROBADAS } from "@/constancias";
-import { fechaLarga, hoyBogota } from "./fechas";
+import { fechaLarga, hoyBogota, vencimiento } from "./fechas";
 import { hashDocumento } from "./privacidad";
 import { enviarCorreo } from "./correo";
 import { AVISO_EDUCACION_INFORMAL } from "./formato";
-import { TIPOS_DOCUMENTO } from "./perfil";
 
 const { constancia, intentoExamen, perfil, curso, user } = schema;
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -55,21 +54,22 @@ export async function emitirConstancia(t: Tx, p: { userId: string; cursoId: stri
 }
 
 export function urlVerificacion(codigo: string) {
-  return `${process.env.BETTER_AUTH_URL ?? "http://localhost:3000"}/verificar/${codigo}`;
+  return `${(process.env.BETTER_AUTH_URL || "https://academia.historiasclinicas.net").replace(/\/$/, "")}/verificar/${codigo}`;
 }
 
 export async function pdfDeConstancia(k: Constancia) {
   const firma = process.env.DIRECTOR_FIRMA_PNG_BASE64;
   return generarPdf(k.versionPlantilla, {
     titulo: "Constancia de asistencia",
-    nombreCompleto: `${k.nombres} ${k.apellidos}`.toUpperCase(),
-    tipoDocumento: TIPOS_DOCUMENTO[k.tipoDocumento as keyof typeof TIPOS_DOCUMENTO] ?? k.tipoDocumento,
+    nombreCompleto: `${k.nombres} ${k.apellidos}`,
+    tipoDocumento: k.tipoDocumento,
     numeroDocumento: k.numeroDocumento,
     curso: k.cursoTitulo,
     intensidadHoras: k.intensidadHoras,
     fechaRealizacion: fechaLarga(k.fechaRealizacion),
+    fechaVencimiento: fechaLarga(vencimiento(k.fechaRealizacion)),
     director: {
-      nombre: process.env.DIRECTOR_NOMBRE ?? "[Nombre del director]",
+      nombre: process.env.DIRECTOR_NOMBRE?.trim() || "Santiago Polo Ballesteros, MD",
       registro: process.env.DIRECTOR_REGISTRO ?? "[Registro profesional]",
       firmaPng: firma ? Uint8Array.from(Buffer.from(firma, "base64")) : undefined,
     },
@@ -88,7 +88,7 @@ export async function enviarConstanciaPorCorreo(k: Constancia) {
     para: u.email,
     asunto: `Tu constancia de asistencia: ${k.cursoTitulo}`,
     texto: `¡Felicitaciones, ${k.nombres}!\n\nAdjuntamos tu constancia de asistencia del curso «${k.cursoTitulo}» (código ${k.codigo}).\n` +
-      `También la encuentras en «Mis constancias». Verificación: ${urlVerificacion(k.codigo)}\n\n${AVISO_EDUCACION_INFORMAL}`,
+      `Vence el ${fechaLarga(vencimiento(k.fechaRealizacion))}. También la encuentras en «Mis constancias». Verificación: ${urlVerificacion(k.codigo)}\n\n${AVISO_EDUCACION_INFORMAL}`,
     adjuntos: [{ nombre: `constancia-${k.codigo}.pdf`, contenido: pdf, tipo: "application/pdf" }],
   });
 }

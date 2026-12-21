@@ -30,7 +30,8 @@ export async function enviarIntento(form: FormData) {
   const { s, d } = await contexto(slug);
   const respuestas: Record<string, string> = {};
   for (const [k, v] of form.entries()) if (k.startsWith("p_")) respuestas[k.slice(2)] = String(v);
-  const r = await calificar(s.user.id, intentoId, respuestas, d.curso.notaMinima);
+  if (!d.todasCompletas) notFound();
+  const r = await calificar(s.user.id, d.curso.id, intentoId, respuestas, d.curso.notaMinima);
   if (!r) notFound();
   if (r.nueva && r.constancia) await enviarConstanciaPorCorreo(r.constancia).catch((e) => console.error("Correo de constancia", e));
   redirect(`/campus/cursos/${slug}/examen/${intentoId}?enviado=1`);
