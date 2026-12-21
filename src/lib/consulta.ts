@@ -34,13 +34,3 @@ export async function consultarPorDocumento(numero: string, ip: string): Promise
   const t = visibles[0];
   return { titular: t ? nombreReservado(t.nombres, t.apellidos) : null, filas };
 }
-
-/** Verifica el captcha de Cloudflare Turnstile. Sin llave configurada solo se omite fuera del dominio definitivo. */
-export async function verificarCaptcha(token: string, ip: string) {
-  const secreto = process.env.TURNSTILE_SECRET_KEY;
-  if (!secreto) return !(process.env.BETTER_AUTH_URL ?? "").includes("academia.historiasclinicas.net");
-  const cuerpo = new URLSearchParams({ secret: secreto, response: token, remoteip: ip });
-  const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: cuerpo }).catch(() => null);
-  const j = (await r?.json().catch(() => null)) as { success?: boolean } | null;
-  return !!j?.success;
-}

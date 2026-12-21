@@ -1,3 +1,4 @@
+import { configuracionCaptcha } from "@/lib/turnstile";
 import { redirect } from "next/navigation";
 import { FormularioConsulta } from "./formulario";
 export const dynamic = "force-dynamic";
@@ -12,9 +13,8 @@ async function verificarCodigo(form: FormData) {
 
 export default async function Consultar({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-  const local = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(process.env.BETTER_AUTH_URL ?? "");
-  const porDocumento = local || Boolean(siteKey && process.env.TURNSTILE_SECRET_KEY);
+  const { activo, sinReto, sitio: siteKey } = configuracionCaptcha();
+  const porDocumento = activo || sinReto;
   return (<>
     <h1>Consultar certificados</h1>
     <p>Escanea el QR del diploma o escribe el código que aparece debajo para comprobar su autenticidad y vigencia.</p>

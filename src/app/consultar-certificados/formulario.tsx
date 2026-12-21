@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { vencimiento } from "@/lib/fechas";
 import Script from "next/script";
 import { consultar, type EstadoConsulta } from "./acciones";
@@ -9,19 +9,39 @@ const fecha = (iso: string) => { const [a, m, d] = iso.split("-").map(Number); r
 
 export function FormularioConsulta({ siteKey }: { siteKey?: string }) {
   const [estado, accion, pendiente] = useActionState<EstadoConsulta, FormData>(consultar, {});
-  // Tras cada consulta se renueva el captcha (cada token sirve una vez).
-  useEffect(() => { (window as unknown as { turnstile?: { reset(): void } }).turnstile?.reset(); }, [estado]);
+  const caja = useRef<HTMLDivElement>(null);
+  const [cargado, cargar] = useState(false);
+  const [listo, validar] = useState(false);
+  const [fallo, fallar] = useState(false);
+
+  // Un reto por respuesta, incluso al volver mediante navegación de Next.
+  useEffect(() => {
+    if (!siteKey || !cargado || !caja.current) return;
+    const api = (window as Window & { turnstile?: {
+      render: (el: HTMLElement, opciones: Record<string, unknown>) => string;
+      remove: (id: string) => void;
+    } }).turnstile;
+    if (!api) { fallar(true); return; }
+    const id = api.render(caja.current, {
+      sitekey: siteKey, action: "consulta_documento", language: "es", size: "flexible",
+      callback: () => { validar(true); fallar(false); },
+      "expired-callback": () => validar(false),
+      "error-callback": () => { validar(false); fallar(true); },
+    });
+    return () => { api.remove(id); validar(false); };
+  }, [cargado, siteKey, estado]);
   const r = estado.resultado && !("limite" in estado.resultado) ? estado.resultado : null;
   return (<>
-    {siteKey && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />}
+    {siteKey && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" onReady={() => cargar(true)} onError={() => fallar(true)} />}
     <form action={accion} className="formulario" autoComplete="off">
       <div className="campo">
         <label htmlFor="documento">Número de documento</label>
         <input id="documento" name="documento" inputMode="numeric" required pattern="[0-9A-Za-z]{4,20}" />
         <span className="ayuda">Completo, sin puntos ni espacios.</span>
       </div>
-      {siteKey && <div className="cf-turnstile" data-sitekey={siteKey} data-language="es" />}
-      <button className="boton" disabled={pendiente}>{pendiente ? "Consultando…" : "Consultar"}</button>
+      {siteKey && <div ref={caja} />}
+      {fallo && <p role="alert">No se pudo completar la verificación. Recarga la página o utiliza el código del diploma.</p>}
+      <button className="boton" disabled={pendiente || (!!siteKey && !listo)}>{pendiente ? "Consultando…" : "Consultar"}</button>
     </form>
     <div aria-live="polite" style={{ marginTop: 20 }}>
       {estado.error && <p role="alert" className="alerta error">{estado.error}</p>}

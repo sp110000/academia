@@ -1,6 +1,7 @@
 "use server";
 import { headers } from "next/headers";
-import { consultarPorDocumento, verificarCaptcha, type ResultadoConsulta } from "@/lib/consulta";
+import { verificarCaptcha } from "@/lib/turnstile";
+import { consultarPorDocumento, type ResultadoConsulta } from "@/lib/consulta";
 
 export type EstadoConsulta = { error?: string; resultado?: ResultadoConsulta; documento?: string };
 
