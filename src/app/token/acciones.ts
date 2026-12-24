@@ -9,7 +9,7 @@ const esquema = z.object({
   equipo: z.string().refine(equipoValido, "Vuelve a historiasclinicas.net y pulsa «Comprar token»."),
   correo: z.string().trim().toLowerCase().email("Correo no válido").max(200),
   celular: z.string().trim().regex(/^\+?[0-9 ]{7,20}$/, "Celular no válido"),
-  terminos: z.literal("on", { message: "Debes aceptar los términos y condiciones" }),
+  terminos: z.literal("on", { message: "Debes aceptar los términos y la entrega inmediata" }),
   datos: z.literal("on", { message: "Debes autorizar el tratamiento de datos personales" }),
 });
 export type EstadoToken = { error?: string };

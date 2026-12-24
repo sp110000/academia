@@ -57,7 +57,7 @@ test("visitante compra: pago aprobado crea cuenta, matrícula y enlace (sin cont
   expect(matriculas(correo, c.id)).toBe("1");
   expect(sql(`select nombres||' '||apellidos from perfil p join \\"user\\" u on u.id=p.user_id where u.email='${correo}'`)).toBe("Ana María Gómez Ruiz");
   const orden = sql(`select version_terminos||'|'||version_datos||'|'||(aceptado_en is not null) from orden where referencia='${new URL(page.url()).searchParams.get("ref")}'`);
-  expect(orden).toMatch(/borrador.*\|.*\|true/);
+  expect(orden).toMatch(/^\d{4}-\d\d-\d\d\|\d{4}-\d\d-\d\d\|true$/);
   // enlace para definir contraseña, y ningún correo contiene una contraseña
   const enlace = ultimoEnlace(correo);
   expect(enlace).toContain("reset-password");

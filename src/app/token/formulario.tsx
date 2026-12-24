@@ -20,7 +20,7 @@ export function FormularioToken({ equipo, total }: { equipo: string; total: stri
       <div className="campo"><label htmlFor="celular">Celular</label>
         <input id="celular" name="celular" type="tel" autoComplete="tel" required ref={celular} /></div>
       <label className="fila" style={{ alignItems: "flex-start" }}><input type="checkbox" name="terminos" required style={{ marginTop: 5 }} />
-        <span>Acepto los <Link href="/politicas#token" target="_blank">términos y condiciones</Link>.</span></label>
+        <span>Acepto los <Link href="/politicas#token" target="_blank">términos y condiciones</Link>. Pido que el token se entregue y active de inmediato, y acepto que <strong>después de activarlo no hay devolución por cambio de opinión</strong>.</span></label>
       <label className="fila" style={{ alignItems: "flex-start" }}><input type="checkbox" name="datos" required style={{ marginTop: 5 }} />
         <span>Autorizo el <Link href="/politicas#datos" target="_blank">tratamiento de mis datos personales</Link> para entregarme el token.</span></label>
       <button className="boton" disabled={pendiente}>{pendiente ? "Redirigiendo al pago…" : `Pagar ${total}`}</button>
