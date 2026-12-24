@@ -4,7 +4,7 @@ import { db, schema } from "@/db";
 import { enviarCorreo } from "./correo";
 import { formatoCop } from "./formato";
 import { PRECIO_TOKEN } from "./precio";
-import type { Transaccion } from "./wompi";
+import { modoPago, type Transaccion } from "./wompi";
 
 /**
  * Venta del token de acceso de historiasclinicas.net. El token es una firma Ed25519 del
@@ -25,8 +25,13 @@ export function montoToken() {
   return Number.isInteger(n) && n > 0 ? n : PRECIO_TOKEN;
 }
 
-/** Sin una llave válida no se cobra: no se podría entregar el token. */
+/**
+ * Sin una llave válida no se cobra: no se podría entregar el token. En el dominio público tampoco se
+ * vende con Wompi en modo de prueba: una tarjeta de prueba daría un token de verdad.
+ */
 export function ventaAbierta() {
+  const publico = /^https:\/\/academia\.historiasclinicas\.net(\/|$)/.test(process.env.BETTER_AUTH_URL ?? "") || !!process.env.NETLIFY;
+  if (publico && modoPago() !== "production") return false;
   try {
     return llavePrivada().asymmetricKeyType === "ed25519";
   } catch {

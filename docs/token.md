@@ -25,6 +25,6 @@ Aprobados el 24/12/2026, en `src/lib/precio.ts`:
 | `TOKEN_LLAVE_PRIVADA` | **Secreta.** En `emitir.html` de la app: «Copiar llave para Netlify» |
 | `WOMPI_PRIVATE_KEY` | **Secreta.** Llave `prv_…` de Wompi: confirma el pago aunque el aviso se demore |
 
-Sin llave, la venta queda cerrada y no se cobra. `TOKEN_RETORNO` (opcional) cambia la dirección de regreso.
+Sin llave, la venta queda cerrada y no se cobra. En el sitio público también queda cerrada mientras `WOMPI_ENV` no sea `production`: una tarjeta de prueba daría un token de verdad. `TOKEN_RETORNO` (opcional) cambia la dirección de regreso.
 
 Una anulación en Wompi marca la orden, pero no apaga una app ya activada: funciona sin internet.
