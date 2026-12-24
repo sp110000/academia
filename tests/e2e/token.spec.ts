@@ -86,7 +86,7 @@ test("precio: equivalente en la moneda del país, con opción de cambiarla", asy
   await mx.goto("/token#c=+525512345678");
   await expect(mx.getByText("$ 60.000 COP")).toBeVisible();
   await expect(mx.getByTestId("equivalencia")).toContainText(/MXN\s300,00/);
-  await expect(mx.getByText("Funciona únicamente en un navegador")).toBeVisible();
+  await expect(mx.getByText("Activa el navegador desde el que compras")).toBeVisible();
   await expect(mx.getByText("2 salarios mínimos")).toBeVisible();
   await mx.screenshot({ path: `test-results/token-${info.project.name}.png`, fullPage: true });
   await mx.getByLabel("Ver el precio en").selectOption("EUR");

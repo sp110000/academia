@@ -1,6 +1,6 @@
 // Versiones vigentes de los textos que el comprador acepta. Cambia la versión cuando cambie el texto.
 // PENDIENTE: revisión por abogado.
-export const VERSION_TERMINOS = "2026-12-24";
+export const VERSION_TERMINOS = "2026-12-25";
 export const VERSION_DATOS = "2026-12-24";
 
 /** Identificación del vendedor (Ley 1480 de 2011, art. 50). En variables: el repositorio es público. */

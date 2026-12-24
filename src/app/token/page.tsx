@@ -8,7 +8,7 @@ import { FormularioToken } from "./formulario";
 import { ElegirMoneda } from "./moneda";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Token de historiasclinicas.net", robots: { index: false }, referrer: "no-referrer" as const,
-  description: "Precio del token de historiasclinicas.net: un solo pago por navegador." };
+  description: "Precio del token de historiasclinicas.net: un solo pago." };
 
 export default async function Token({ searchParams }: { searchParams: Promise<{ equipo?: string; moneda?: string }> }) {
   const p = await searchParams;
@@ -26,7 +26,7 @@ export default async function Token({ searchParams }: { searchParams: Promise<{ 
       <p className="precio">{formatoCop(precio)} COP</p>
       {cambio && <p data-testid="equivalencia">Equivale hoy a <strong>{cambio.texto(precio)}</strong></p>}
       {precio < PRECIO_TOKEN_NORMAL && <p>Precio de lanzamiento. Después costará {formatoCop(PRECIO_TOKEN_NORMAL)}{cambio && ` (${cambio.texto(PRECIO_TOKEN_NORMAL)})`}.</p>}
-      <p>Un solo pago. <strong>Funciona únicamente en un navegador de un equipo:</strong> el mismo desde el que compras. Para otro navegador, computador o celular necesitas otro token. Ya activado, funciona sin internet.</p>
+      <p>Un solo pago. <strong>Activa el navegador desde el que compras.</strong> Para abrir tu consultorio en otro equipo no pagas otro token: restauras en él tu respaldo. Los equipos no se actualizan entre sí. Ya activado, funciona sin internet.</p>
       <ElegirMoneda equipo={equipo} moneda={moneda} monedas={MONEDAS} />
       <p className="ayuda">Se cobra en pesos colombianos.{cambio && ` La equivalencia usa la tasa del ${cambio.fecha}; tu banco aplica la suya y puede sumar comisiones.`}</p>
     </section>
