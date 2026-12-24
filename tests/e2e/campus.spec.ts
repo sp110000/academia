@@ -68,7 +68,15 @@ test("la página de clase no falla al navegar entre clases (sin errores en el na
   const { correo } = await estudianteListo(page);
   matricular(correo, c.id);
   const errores: string[] = [];
-  page.on("pageerror", (e) => errores.push(`${e.message} @ ${e.stack?.split("\n")[1] ?? ""}`));
+  // Solo los de nuestra página: «pageerror» también trae los internos del marco de YouTube, ajenos a la academia.
+  await page.exposeFunction("anotarError", (m: string) => { errores.push(m); });
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    const anotar = (window as unknown as { anotarError: (m: string) => void }).anotarError;
+    addEventListener("error", (e) => { if (e.message) anotar(`${e.message} @ ${e.filename}:${e.lineno}`); });
+    addEventListener("unhandledrejection", (e) => anotar(`${e.reason?.message ?? e.reason} @ promesa`));
+  });
+  page.on("pageerror", (e) => console.log("pageerror (cualquier marco):", e.name, e.message));
   await page.goto(`/campus/cursos/${c.slug}/clase/${c.video}`);
   await page.waitForTimeout(1500);
   await page.getByRole("link", { name: "Siguiente →" }).click();
