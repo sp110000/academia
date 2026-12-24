@@ -45,3 +45,6 @@
 - «Actualizar fecha» = nueva realización (ciclo+1) del examen, sin pagar; la constancia anterior sigue verificable.
 - Consulta pública: POST por server action, límites 10/h por IP y 5/h por documento, solo hashes en `consulta_publica`.
 - Solicitudes admin: botones con `formAction` separados (aprobar/rechazar).
+
+## Token de historiasclinicas.net
+- `/token?equipo=…` vende el token que activa la app; `src/lib/token.ts`. Referencias `HCT-…`: `procesarTransaccion` las deriva a `procesarToken`. El token es una firma Ed25519 y no se guarda. Ver `docs/token.md`.

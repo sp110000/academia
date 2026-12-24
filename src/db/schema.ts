@@ -289,3 +289,21 @@ export const consultaPublica = pgTable("consulta_publica", {
   resultados: integer("resultados").notNull(),
   creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("consulta_ip_idx").on(t.ipHash, t.creadoEn), index("consulta_doc_idx").on(t.documentoHash, t.creadoEn)]);
+
+// --- Token de acceso de historiasclinicas.net ---
+/** Compra del token que activa la app en un equipo. No guarda nada clínico. El token se firma al vuelo, no se guarda. */
+export const ordenToken = pgTable("orden_token", {
+  id: text("id").primaryKey(),
+  referencia: text("referencia").notNull().unique(), // HCT-…
+  equipo: text("equipo").notNull(), // identificador al azar del navegador
+  correo: text("correo").notNull(),
+  celular: text("celular").notNull(),
+  estado: text("estado").notNull().default("pendiente"), // pendiente | aprobada | rechazada | anulada | error
+  totalCop: integer("total_cop").notNull(),
+  transaccionId: text("transaccion_id"),
+  medioPago: text("medio_pago"),
+  versionTerminos: text("version_terminos").notNull(),
+  versionDatos: text("version_datos").notNull(),
+  creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
+  aprobadaEn: timestamp("aprobada_en", { withTimezone: true }),
+}, (t) => [index("orden_token_equipo_idx").on(t.equipo, t.creadoEn)]);

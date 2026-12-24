@@ -89,7 +89,11 @@ export async function consultarTransaccion(id: string): Promise<Transaccion | nu
   const modo = modoPago();
   if (modo === "simulado" || !/^[A-Za-z0-9-]{5,80}$/.test(id)) return null;
   const base = modo === "production" ? "https://production.wompi.co/v1" : "https://sandbox.wompi.co/v1";
-  const r = await fetch(`${base}/transactions/${encodeURIComponent(id)}`, { cache: "no-store" });
+  const r = await fetch(`${base}/transactions/${encodeURIComponent(id)}`, {
+    cache: "no-store",
+    // Wompi ya no responde esta consulta sin la llave privada; sin ella queda el aviso (webhook).
+    headers: process.env.WOMPI_PRIVATE_KEY ? { Authorization: `Bearer ${process.env.WOMPI_PRIVATE_KEY}` } : undefined,
+  });
   if (!r.ok) return null;
   const j = (await r.json()) as { data?: Transaccion };
   return j.data ?? null;

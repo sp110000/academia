@@ -21,6 +21,7 @@ jobs:
           cp .env.example .env.local
           sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -base64 32)|" .env.local
           echo "CORREO_BUZON_LOCAL=1" >> .env.local
+          sed -i "s|^TOKEN_PRECIO_COP=.*|TOKEN_PRECIO_COP=60000|; s|^TOKEN_LLAVE_PRIVADA=.*|TOKEN_LLAVE_PRIVADA=$(openssl genpkey -algorithm ed25519 -outform DER | xxd -p -c 200)|" .env.local
       - run: npm run typecheck && npm run lint
       - run: npm run db:migrar
       - run: npm run build

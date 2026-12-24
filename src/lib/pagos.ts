@@ -5,6 +5,7 @@ import type { Transaccion } from "./wompi";
 import { obtenerOCrearCuenta, registrarAuditoria, enviarEnlaceContrasena } from "./cuentas";
 import { enviarCorreo } from "./correo";
 import { formatoCop } from "./formato";
+import { PREFIJO_TOKEN, procesarToken } from "./token";
 
 const { orden, ordenItem, eventoPago, matricula, perfil, user } = schema;
 
@@ -23,6 +24,7 @@ export type DatosMatricula = {
  * con FOR UPDATE, así que avisos duplicados o simultáneos no crean dos matrículas.
  */
 export async function procesarTransaccion(tx: Transaccion, origen: "webhook" | "consulta" | "simulado", cuerpo?: unknown) {
+  if (tx.reference?.startsWith(PREFIJO_TOKEN)) return procesarToken(tx, origen, cuerpo);
   const huella = `${tx.id}:${tx.status}`;
   const correos: Array<() => Promise<void>> = [];
 
