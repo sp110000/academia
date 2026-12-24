@@ -1,7 +1,6 @@
 /** Precios de historiasclinicas.net. Se cobra siempre en pesos; las demás monedas son la equivalencia del día. */
 
-// PRUEBA TEMPORAL (24/12/2026): primera compra real. Al terminar, volver a 290_000, el precio de lanzamiento.
-export const PRECIO_TOKEN = 9_999; // TOKEN_PRECIO_COP lo cambia sin tocar el código
+export const PRECIO_TOKEN = 149_999; // de lanzamiento; TOKEN_PRECIO_COP lo cambia sin tocar el código
 export const PRECIO_TOKEN_NORMAL = 390_000;
 
 /** Salario mínimo mensual de Colombia. 2027: acuerdo del 15/12/2026; VERIFICAR con el decreto y agregar cada año. */

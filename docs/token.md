@@ -12,7 +12,7 @@ Si se cae internet en cualquier punto, basta con volver a `/token/resultado?equi
 
 Aprobados el 24/12/2026, en `src/lib/precio.ts`:
 
-- **Un navegador:** $290.000 de lanzamiento; después, $390.000. Un solo pago.
+- **Un navegador:** $149.999 de lanzamiento; después, $390.000. Un solo pago.
 - **Toda la clínica:** 2 salarios mínimos legales mensuales vigentes en Colombia. En desarrollo: se muestra, no se cobra. **Cada enero** hay que agregar el salario nuevo a `SMMLV`; si falta, usa el último.
 
 **Otras monedas.** Wompi cobra siempre en pesos. La página muestra la equivalencia en la moneda del país de la visita, con la tasa del día de currency-api (gratis, sin clave), y permite elegir otra. Si no hay tasa, muestra solo pesos.
