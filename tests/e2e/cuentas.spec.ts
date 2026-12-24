@@ -86,6 +86,7 @@ test("administrador: exige dos pasos para entrar al panel", async ({ page, conte
   await page.getByLabel("Nueva contraseña").fill("ClaveAdmin1234");
   await page.getByLabel("Repite la contraseña").fill("ClaveAdmin1234");
   await page.getByRole("button", { name: "Guardar contraseña" }).click();
+  await page.getByText("Contraseña guardada").waitFor();
   await page.goto("/ingresar?siguiente=/admin");
   await page.getByLabel("Correo").fill(correo);
   await page.getByLabel("Contraseña").fill("ClaveAdmin1234");

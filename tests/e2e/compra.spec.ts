@@ -65,6 +65,7 @@ test("visitante compra: pago aprobado crea cuenta, matrícula y enlace (sin cont
   await page.getByLabel("Nueva contraseña").fill("ClaveSegura123");
   await page.getByLabel("Repite la contraseña").fill("ClaveSegura123");
   await page.getByRole("button", { name: "Guardar contraseña" }).click();
+  await page.getByText("Contraseña guardada").waitFor();
   await page.goto("/ingresar");
   await page.getByLabel("Correo").fill(correo);
   await page.getByLabel("Contraseña").fill("ClaveSegura123");

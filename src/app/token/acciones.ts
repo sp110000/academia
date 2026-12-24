@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { VERSION_DATOS, VERSION_TERMINOS } from "@/lib/legal";
-import { crearOrdenToken, equipoValido, ordenDelEquipo, precioToken } from "@/lib/token";
+import { crearOrdenToken, equipoValido, ordenDelEquipo, ventaAbierta } from "@/lib/token";
 import { urlCheckout } from "@/lib/wompi";
 
 const esquema = z.object({
@@ -17,7 +17,7 @@ export type EstadoToken = { error?: string };
 export async function comprarToken(_: EstadoToken, form: FormData): Promise<EstadoToken> {
   const r = esquema.safeParse(Object.fromEntries(form));
   if (!r.success) return { error: r.error.issues[0]?.message ?? "Revisa los datos." };
-  if (!precioToken()) return { error: "La venta todavía no está disponible." };
+  if (!ventaAbierta()) return { error: "La venta todavía no está disponible." };
   const { equipo, correo, celular } = r.data;
   const retorno = `/token/resultado?equipo=${equipo}`;
   // Ya lo pagó: no se cobra dos veces por el mismo equipo.

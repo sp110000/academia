@@ -3,6 +3,7 @@ import { createPrivateKey, randomBytes, randomUUID, sign } from "node:crypto";
 import { db, schema } from "@/db";
 import { enviarCorreo } from "./correo";
 import { formatoCop } from "./formato";
+import { PRECIO_TOKEN } from "./precio";
 import type { Transaccion } from "./wompi";
 
 /**
@@ -18,14 +19,18 @@ function llavePrivada() {
   return createPrivateKey({ key: Buffer.from(process.env.TOKEN_LLAVE_PRIVADA ?? "", "hex"), format: "der", type: "pkcs8" });
 }
 
-/** Precio en COP, o null si la venta no está lista (sin precio o sin llave no se cobra). */
-export function precioToken(): number | null {
-  const precio = Number(process.env.TOKEN_PRECIO_COP);
-  if (!Number.isInteger(precio) || precio <= 0) return null;
+/** Precio en COP: el de lib/precio.ts, salvo que TOKEN_PRECIO_COP traiga otro válido. */
+export function montoToken() {
+  const n = Number(process.env.TOKEN_PRECIO_COP);
+  return Number.isInteger(n) && n > 0 ? n : PRECIO_TOKEN;
+}
+
+/** Sin una llave válida no se cobra: no se podría entregar el token. */
+export function ventaAbierta() {
   try {
-    return llavePrivada().asymmetricKeyType === "ed25519" ? precio : null;
+    return llavePrivada().asymmetricKeyType === "ed25519";
   } catch {
-    return null;
+    return false;
   }
 }
 
@@ -50,8 +55,8 @@ export const listarTokens = (estado?: string) =>
   db.select().from(ordenToken).where(estado ? eq(ordenToken.estado, estado) : undefined).orderBy(desc(ordenToken.creadoEn)).limit(2000);
 
 export async function crearOrdenToken(d: { equipo: string; correo: string; celular: string; versionTerminos: string; versionDatos: string }) {
-  const totalCop = precioToken();
-  if (!totalCop) throw new Error("La venta del token no está configurada");
+  const totalCop = montoToken();
+  if (!ventaAbierta()) throw new Error("La venta del token no está configurada");
   const recientes = await db.select({ id: ordenToken.id }).from(ordenToken)
     .where(and(eq(ordenToken.equipo, d.equipo), gt(ordenToken.creadoEn, new Date(Date.now() - 3600_000)))).limit(10);
   if (recientes.length >= 10) return null;
@@ -105,6 +110,6 @@ function correoToken(o: typeof ordenToken.$inferSelect) {
       `¡Gracias por tu compra!\n\nReferencia: ${o.referencia}\nTotal: ${formatoCop(o.totalCop)}\n\n` +
       `Abre este enlace en el MISMO navegador y equipo desde el que compraste:\n${enlaceActivacion(o.equipo)}\n\n` +
       `O copia el token y pégalo en «Token de un solo uso»:\n${firmarToken(o.equipo)}\n\n` +
-      "Una vez activada, la app funciona sin internet. Guarda este correo.",
+      "El token funciona únicamente en ese navegador. Una vez activada, la app funciona sin internet. Guarda este correo.",
   });
 }

@@ -76,3 +76,27 @@ test("rechazado: se puede intentar de nuevo; equipo no válido no compra", async
   await page.goto("/token?equipo=x");
   await expect(page.getByText("Para comprarlo, entra a")).toBeVisible();
 });
+
+test("precio: equivalente en la moneda del país, con opción de cambiarla", async ({ browser }, info) => {
+  // La CI fija las tasas con TASAS_URL: 1 COP = 0,0003 USD, 0,005 MXN y 0,00025 EUR.
+  const abrir = async (extraHTTPHeaders: Record<string, string>) =>
+    (await browser.newContext({ ...info.project.use, locale: undefined, extraHTTPHeaders })).newPage();
+  const geo = (code: string) => ({ "x-nf-geo": Buffer.from(JSON.stringify({ country: { code } })).toString("base64") });
+  const mx = await abrir(geo("MX"));
+  await mx.goto("/token#c=+525512345678");
+  await expect(mx.getByText("$ 60.000 COP")).toBeVisible();
+  await expect(mx.getByTestId("equivalencia")).toContainText(/MXN\s300,00/);
+  await expect(mx.getByText("Funciona únicamente en un navegador")).toBeVisible();
+  await expect(mx.getByText("2 salarios mínimos")).toBeVisible();
+  await mx.screenshot({ path: `test-results/token-${info.project.name}.png`, fullPage: true });
+  await mx.getByLabel("Ver el precio en").selectOption("EUR");
+  await expect(mx.getByTestId("equivalencia")).toContainText(/EUR\s15,00/);
+  await expect(mx).toHaveURL(/moneda=EUR#c=\+525512345678$/);
+  const es = await abrir({ "accept-language": "es-ES,es;q=0.9" });
+  await es.goto("/token");
+  await expect(es.getByTestId("equivalencia")).toContainText("EUR");
+  const co = await abrir(geo("CO"));
+  await co.goto("/token");
+  await expect(co.getByText("$ 60.000 COP")).toBeVisible();
+  await expect(co.getByTestId("equivalencia")).toHaveCount(0);
+});

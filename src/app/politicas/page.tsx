@@ -8,7 +8,7 @@ export default function Politicas() {
     <h2>Precio y pago</h2>
     <p>El precio publicado es el total en pesos colombianos. El acceso se activa al confirmarse el pago.</p>
     <h2 id="token">Token de historiasclinicas.net</h2>
-    <p>Es un producto digital de pago único. Activa la app en el navegador desde el que se compra y no vence. La app funciona sin internet y las historias se guardan solo en el equipo de quien la usa: la custodia y los respaldos son responsabilidad suya.</p>
+    <p>Es un producto digital de pago único. Funciona únicamente en el navegador del equipo desde el que se compra y no vence. Se cobra en pesos colombianos; el valor en otras monedas es una equivalencia informativa. La app funciona sin internet y las historias se guardan solo en el equipo de quien la usa: la custodia y los respaldos son responsabilidad suya.</p>
     <h2>Derecho de retracto y reversión del pago</h2>
     <p>Pendiente de texto definitivo (Ley 1480 de 2011, arts. 47 y 51).</p>
     <h2 id="datos">Tratamiento de datos personales</h2>

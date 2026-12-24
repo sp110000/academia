@@ -8,7 +8,7 @@ export function FormularioToken({ equipo, total }: { equipo: string; total: stri
   const celular = useRef<HTMLInputElement>(null);
   // La app manda el celular tras «#»: así no llega a los registros del servidor.
   useEffect(() => {
-    const c = /^#c=(3\d{9})$/.exec(location.hash)?.[1];
+    const c = /^#c=(3\d{9}|\+\d{8,15})$/.exec(location.hash)?.[1];
     if (c && celular.current && !celular.current.value) celular.current.value = c;
   }, []);
   return (

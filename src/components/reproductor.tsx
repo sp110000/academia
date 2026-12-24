@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const TRAMO = 5;
-type YTPlayer = { getCurrentTime(): number; getDuration(): number; getPlayerState(): number; destroy(): void };
+type YTPlayer = { getCurrentTime(): number; getDuration(): number; getPlayerState?(): number; destroy(): void };
 declare global {
   interface Window { YT?: { Player: new (el: HTMLElement, o: unknown) => YTPlayer; PlayerState: { PLAYING: number; ENDED: number } }; onYouTubeIframeAPIReady?: () => void }
 }
@@ -43,7 +43,8 @@ export function ReproductorYoutube({ claseId, videoId, inicio, completada }: { c
     };
     const tic = setInterval(() => {
       if (!player || !window.YT) return;
-      if (player.getPlayerState() !== window.YT.PlayerState.PLAYING) return;
+      // Hasta que YouTube responde, el reproductor aún no tiene sus métodos.
+      if (player.getPlayerState?.() !== window.YT.PlayerState.PLAYING) return;
       const t = player.getCurrentTime();
       // Solo cuenta si avanzó de forma continua (no por un salto).
       if (ultimo >= 0 && t - ultimo > 0 && t - ultimo < 2.5) pendientes.add(Math.floor(t / TRAMO));

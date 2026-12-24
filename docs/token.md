@@ -8,14 +8,23 @@ historiasclinicas.net es un sitio estático que funciona sin internet. Esta acad
 
 Si se cae internet en cualquier punto, basta con volver a `/token/resultado?equipo=…` (en la app, «Ya pagué»). No se cobra dos veces por el mismo equipo.
 
+## Precios
+
+Aprobados el 24/12/2026, en `src/lib/precio.ts`:
+
+- **Un navegador:** $290.000 de lanzamiento; después, $390.000. Un solo pago.
+- **Toda la clínica:** 2 salarios mínimos legales mensuales vigentes en Colombia. En desarrollo: se muestra, no se cobra. **Cada enero** hay que agregar el salario nuevo a `SMMLV`; si falta, usa el último.
+
+**Otras monedas.** Wompi cobra siempre en pesos. La página muestra la equivalencia en la moneda del país de la visita, con la tasa del día de currency-api (gratis, sin clave), y permite elegir otra. Si no hay tasa, muestra solo pesos.
+
 ## Variables en Netlify
 
 | Variable | Valor |
 |---|---|
-| `TOKEN_PRECIO_COP` | Precio en pesos, sin puntos: `60000` |
+| `TOKEN_PRECIO_COP` | Opcional. Cambia el precio sin tocar el código, en pesos y sin puntos: `390000` |
 | `TOKEN_LLAVE_PRIVADA` | **Secreta.** En `emitir.html` de la app: «Copiar llave para Netlify» |
 | `WOMPI_PRIVATE_KEY` | **Secreta.** Llave `prv_…` de Wompi: confirma el pago aunque el aviso se demore |
 
-Sin precio o sin llave, la venta queda cerrada y no se cobra. `TOKEN_RETORNO` (opcional) cambia la dirección de regreso.
+Sin llave, la venta queda cerrada y no se cobra. `TOKEN_RETORNO` (opcional) cambia la dirección de regreso.
 
 Una anulación en Wompi marca la orden, pero no apaga una app ya activada: funciona sin internet.
