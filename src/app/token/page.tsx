@@ -26,13 +26,13 @@ export default async function Token({ searchParams }: { searchParams: Promise<{ 
       <p className="precio">{formatoCop(precio)} COP</p>
       {cambio && <p data-testid="equivalencia">Equivale hoy a <strong>{cambio.texto(precio)}</strong></p>}
       {precio < PRECIO_TOKEN_NORMAL && <p>Precio de lanzamiento. Después costará {formatoCop(PRECIO_TOKEN_NORMAL)}{cambio && ` (${cambio.texto(PRECIO_TOKEN_NORMAL)})`}.</p>}
-      <p>Un solo pago. <strong>Activa el navegador desde el que compras.</strong> Para abrir tu consultorio en otro equipo no pagas otro token: restauras en él tu respaldo. Los equipos no se actualizan entre sí. Ya activado, funciona sin internet.</p>
+      <p>Un solo pago. <strong>Activa el navegador desde el que compras.</strong> Para abrir tu consultorio en otros equipos tuyos (hasta 5) no pagas otro token: los conectas con tu misma frase de acceso. Ya activado, funciona sin internet.</p>
       <ElegirMoneda equipo={equipo} moneda={moneda} monedas={MONEDAS} />
       <p className="ayuda">Se cobra en pesos colombianos.{cambio && ` La equivalencia usa la tasa del ${cambio.fecha}; tu banco aplica la suya y puede sumar comisiones.`}</p>
     </section>
     <section className="tarjeta" aria-labelledby="t-clinica" style={{ margin: "18px 0" }}>
       <h2 id="t-clinica" style={{ marginTop: 0 }}>Toda la clínica</h2>
-      <p>Integración de varios computadores conectados entre sí por la red de la clínica, sin internet.</p>
+      <p>Varias personas trabajando a la vez en varios computadores, conectados por la red de la clínica, sin internet.</p>
       <p className="precio">{formatoCop(clinica)} COP</p>
       {cambio && <p>Equivale hoy a <strong>{cambio.texto(clinica)}</strong></p>}
       <p>Son 2 salarios mínimos legales mensuales vigentes en Colombia. <strong>Está en desarrollo:</strong> todavía no se cobra ni se entrega.</p>

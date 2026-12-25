@@ -16,7 +16,7 @@ export default function Politicas() {
     <h2 id="token">Token de historiasclinicas.net</h2>
     <ul>
       <li>Es un producto digital de pago único que activa la app. No vence.</li>
-      <li><strong>Activa únicamente el navegador desde el que se compra.</strong> Para abrir tu propio consultorio en otro equipo puedes restaurar en él tu respaldo, sin pagar otro token. Los equipos no se actualizan entre sí.</li>
+      <li><strong>Activa únicamente el navegador desde el que se compra.</strong> Para abrir tu propio consultorio en otros equipos tuyos no pagas otro token: los conectas entre sí, hasta 5, con tu misma frase de acceso. El token es para un solo médico.</li>
       <li>Se entrega en pantalla y por correo. Se fabrica a la medida de ese navegador y activa la app de inmediato.</li>
       <li>Si borras los datos del navegador o cambias de equipo, el token deja de servir ahí. Tu respaldo te permite recuperar tu consultorio.</li>
       <li>Necesitas internet para comprar y activar. Después la app funciona sin conexión en un navegador actualizado. Otras herramientas y enlaces pueden necesitar internet.</li>
